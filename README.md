@@ -19,6 +19,7 @@
     - [Golden / Death Cross](#golden--death-cross)
     - [Last Time at Price](#last-time-at-price)
     - [Session Open Line](#session-open-line) - 🚀 [published on TradingView](https://pl.tradingview.com/script/YECX6MR7/)
+    - [Time Window Highlight](#time-window-highlight)
     - [Vertical Hour Lines](#vertical-hour-lines)
   - [Seasonality](#seasonality)
     - [Daily Seasonality](#daily-seasonality)
@@ -117,6 +118,14 @@ A label next to the current price line showing when the market was last at this 
 A horizontal line at the session's reference level - the previous session's close (default) or the session open - drawn from the first to the last bar of the session. A label carries the price change during the session (close vs the reference) - as a percent, as a difference in the instrument currency, or both, each behind its own checkbox. With the default reference the change matches the day change quoted against the prior close and the line doubles as the gap-fill level. The "Percent position" dropdown picks where that label sits - "Behind the line" (default) at the reference level, right of the line end, as if continuing it, or "Above the line" / "Below the line" over or under the end of the line - and the choice applies the same way to completed sessions and to the ongoing one. The line and label colors depend on the sign of the change, and the whole session is shaded with that color (on by default). Alerts fire when the price crosses the line, and the reference level plus the session change (%) are exposed as hidden series usable as external sources in other scripts. Works on intraday timeframes - on D and above every bar is its own session, so the indicator only shows a hint.
 
 ![Session Open Line](indicators/overlays/session-open-line/session-open-line.png)
+
+#### [Time Window Highlight](indicators/overlays/time-window-highlight/time-window-highlight.pine)
+
+> 📖 Full documentation: [Time Window Highlight](indicators/overlays/time-window-highlight/time-window-highlight.md) · [po polsku](indicators/overlays/time-window-highlight/time-window-highlight.pl.md)
+
+Shades the same clock window on every day - one rectangle across the full height of the pane, between a start and an end time given as `HH:MM` (default 09:30-10:30, start inclusive, end exclusive). A start later than the end wraps the window over midnight, which covers overnight futures and the Asian session. Selectable time zone (Warsaw by default; optionally exchanges, UTC, or a custom IANA zone) - it must match the chart's time-axis zone, otherwise the highlight lands shifted. The color tells the direction: purple when the price has risen inside the window, yellow when it has fallen, gray when it sits exactly at the opening level - measured on 1-minute data, so the result does not change with the chart's timeframe. Optional border around the rectangle.
+
+![Time Window Highlight](indicators/overlays/time-window-highlight/time-window-highlight.png)
 
 #### [Vertical Hour Lines](indicators/overlays/vertical-hour-lines/vertical-hour-lines.pine)
 

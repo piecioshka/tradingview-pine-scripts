@@ -78,6 +78,7 @@ W trakcie trwającej sesji etykieta podąża za końcem linii i aktualizuje się
 
 - **Up color** (kolor wzrostowy) _(domyślnie `#26A69A`)_ - kolor linii i etykiety, gdy sesja jest na plusie.
 - **Down color** (kolor spadkowy) _(domyślnie `#EF5350`)_ - kolor linii i etykiety, gdy sesja jest na minusie.
+- **Unchanged color** (kolor bez zmiany) _(domyślnie `#787B86`)_ - kolor linii i etykiety, gdy zamknięcie leży dokładnie na poziomie odniesienia - ani wzrost, ani spadek.
 - **Line style** (styl linii) _(domyślnie Solid)_ - Solid / Dashed / Dotted.
 - **Line width** (szerokość linii) _(domyślnie 1)_ - zakres `1`-`4`.
 - **Text size** (rozmiar tekstu) _(domyślnie Small)_ - Auto / Tiny / Small / Normal / Large.
@@ -88,6 +89,7 @@ W trakcie trwającej sesji etykieta podąża za końcem linii i aktualizuje się
 - **Highlight the whole session** (podświetl całą sesję) _(domyślnie włączone)_ - wypełnia całą sesję jednym kolorem, wybranym na podstawie tego, gdzie cena stoi względem poziomu odniesienia.
 - **Highlight up color** (kolor podświetlenia wzrostowego) _(domyślnie `#26A69A` z przezroczystością 90%)_.
 - **Highlight down color** (kolor podświetlenia spadkowego) _(domyślnie `#EF5350` z przezroczystością 90%)_.
+- **Highlight unchanged color** (kolor podświetlenia bez zmiany) _(domyślnie `#787B86` z przezroczystością 90%)_.
 
 ---
 

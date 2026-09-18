@@ -78,6 +78,7 @@ During the ongoing session the label follows the end of the line and updates on 
 
 - **Up color** _(default `#26A69A`)_ - line and label color when the session is up.
 - **Down color** _(default `#EF5350`)_ - line and label color when the session is down.
+- **Unchanged color** _(default `#787B86`)_ - line and label color when the close sits exactly at the reference level - neither a rise nor a fall.
 - **Line style** _(default Solid)_ - Solid / Dashed / Dotted.
 - **Line width** _(default 1)_ - range `1`-`4`.
 - **Text size** _(default Small)_ - Auto / Tiny / Small / Normal / Large.
@@ -88,6 +89,7 @@ During the ongoing session the label follows the end of the line and updates on 
 - **Highlight the whole session** _(default on)_ - fills the entire session with a single color, decided by where the price stands against the reference level.
 - **Highlight up color** _(default `#26A69A` at 90% transparency)_.
 - **Highlight down color** _(default `#EF5350` at 90% transparency)_.
+- **Highlight unchanged color** _(default `#787B86` at 90% transparency)_.
 
 ---
 
