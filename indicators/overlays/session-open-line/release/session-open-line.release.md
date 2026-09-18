@@ -105,6 +105,7 @@ During the ongoing session the label follows the end of the line and updates on 
 [list]
 [*][b]Up color[/b] [i](default [b]#26A69A[/b])[/i] - line and label color when the session is up.
 [*][b]Down color[/b] [i](default [b]#EF5350[/b])[/i] - line and label color when the session is down.
+[*][b]Unchanged color[/b] [i](default [b]#787B86[/b])[/i] - line and label color when the close sits exactly at the reference level - neither a rise nor a fall.
 [*][b]Line style[/b] [i](default Solid)[/i] - Solid / Dashed / Dotted.
 [*][b]Line width[/b] [i](default 1)[/i] - range [b]1[/b]-[b]4[/b].
 [*][b]Text size[/b] [i](default Small)[/i] - Auto / Tiny / Small / Normal / Large.
@@ -117,6 +118,7 @@ During the ongoing session the label follows the end of the line and updates on 
 [*][b]Highlight the whole session[/b] [i](default on)[/i] - fills the entire session with a single color, decided by where the price stands against the reference level.
 [*][b]Highlight up color[/b] [i](default [b]#26A69A[/b] at 90% transparency)[/i].
 [*][b]Highlight down color[/b] [i](default [b]#EF5350[/b] at 90% transparency)[/i].
+[*][b]Highlight unchanged color[/b] [i](default [b]#787B86[/b] at 90% transparency)[/i].
 [/list]
 
 █ [b]📈 HOW TO READ IT[/b]
@@ -157,4 +159,19 @@ The script exposes two hidden series, visible in the [b]Data Window[/b] and usab
 [/list]
 
 © Piotr Kowalski "piecioshka". License: Mozilla Public License 2.0.
+```
+
+## Update notes (BBCode)
+
+Pasted into the "Release notes" field of the TradingView "Update script" form.
+
+```
+Added an [b]Unchanged color[/b] for the state the script could not express before: a close sitting [b]exactly[/b] on the reference level - neither a rise nor a fall.
+
+[list]
+[*]Previously such a close was folded into the up color, so a session opening exactly at the previous close looked green from the first bar, before anything had actually happened.
+[*]The line, the label and the session highlight now have three states instead of two, each with its own color input: [b]Unchanged color[/b] [i](default [b]#787B86[/b])[/i] and [b]Highlight unchanged color[/b] [i](default [b]#787B86[/b] at 90% transparency)[/i].
+[/list]
+
+Defaults are unchanged for the up and down states, so existing chart setups keep their look.
 ```
