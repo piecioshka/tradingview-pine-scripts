@@ -24,7 +24,7 @@ One shaded rectangle per day, covering the bars that fall inside the window:
     ├────────── one trading day ──────────┤
 ```
 
-**The color tells the direction.** It is measured between the **opening minute of the window** and the latest minute inside it: purple when the price has risen, yellow when it has fallen, gray when it sits exactly at the opening level. An ongoing window changes color as the price crosses that opening level; a closed one keeps its final state, so at a glance you see which days rose and which fell inside the window.
+**The color tells the direction.** It is measured between the **opening minute of the window** and the latest minute inside it: green when the price has risen, red when it has fallen, gray when it sits exactly at the opening level. An ongoing window changes color as the price crosses that opening level; a closed one keeps its final state, so at a glance you see which days rose and which fell inside the window.
 
 Both values come from **1-minute data**, not from the chart's own bars, so the color does not change when you switch timeframes. See [Why the direction uses 1-minute data](#why-the-direction-uses-1-minute-data).
 
@@ -84,8 +84,8 @@ All named zones are IANA identifiers, so **daylight saving time is handled autom
 
 ### Window
 
-- **Start time** _(default `09:30`)_ - `HH:MM` text, inclusive.
-- **End time** _(default `10:30`)_ - `HH:MM` text, exclusive. Earlier than the start means the window wraps over midnight.
+- **Start time** _(default `17:30`)_ - `HH:MM` text, inclusive.
+- **End time** _(default `18:00`)_ - `HH:MM` text, exclusive. Earlier than the start means the window wraps over midnight.
 
 ### General
 
@@ -94,14 +94,14 @@ All named zones are IANA identifiers, so **daylight saving time is handled autom
 
 ### Appearance
 
-- **Up color** _(default `#BA8FFF` at 90% transparency)_ - a light purple, used when the price has risen inside the window. Faint enough to read candles through it.
-- **Down color** _(default `#FDD835` at 90% transparency)_ - a yellow, used when the price has fallen inside the window.
-- **Unchanged color** _(default `#787B86` at 90% transparency)_ - a neutral gray, used when the close sits exactly at the opening level.
+- **Up color** _(default `#089981` at 70% transparency)_ - a green, used when the price has risen inside the window.
+- **Down color** _(default `#F23645` at 70% transparency)_ - a red, used when the price has fallen inside the window.
+- **Unchanged color** _(default `#787B86` at 70% transparency)_ - a neutral gray, used when the close sits exactly at the opening level.
 - **Show border** _(default off)_ - draws the outline of the rectangle. The left and right edges then mark the exact bars the window starts and ends on.
-- **Border up color** _(default `#BA8FFF` at 40% transparency)_.
-- **Border down color** _(default `#FDD835` at 40% transparency)_.
-- **Border unchanged color** _(default `#787B86` at 40% transparency)_.
-- **Border style** _(default Dashed)_ - Solid / Dashed / Dotted.
+- **Border up color** _(default `#089981` at 50% transparency)_.
+- **Border down color** _(default `#F23645` at 50% transparency)_.
+- **Border unchanged color** _(default `#787B86` at 50% transparency)_.
+- **Border style** _(default Solid)_ - Solid / Dashed / Dotted.
 - **Border width** _(default 1)_ - range `1`-`4`.
 
 ---

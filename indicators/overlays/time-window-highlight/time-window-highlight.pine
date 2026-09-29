@@ -12,9 +12,9 @@
 // exchange's. A window whose start is later than its end wraps over midnight
 // (e.g. 22:00-02:00), which covers overnight futures and the Asian session.
 // The color tells the direction, measured on a lower timeframe so that the
-// result does not change with the chart's own timeframe: purple when the price
+// result does not change with the chart's own timeframe: green when the price
 // has risen between the start of the window and the latest point inside it,
-// yellow when it has fallen, and gray when it sits exactly at the opening
+// red when it has fallen, and gray when it sits exactly at the opening
 // level or the lower-timeframe data does not reach that far back. The
 // rectangle is drawn as a box rather than bgcolor() so that it stays a single
 // object per day, can be recolored on every bar, and can be stretched as more
@@ -23,22 +23,22 @@
 indicator('Time Window Highlight', overlay = true, max_boxes_count = 500)
 
 GRP_WINDOW = 'Window'
-startTimeInput = input.string('09:30', 'Start time', group = GRP_WINDOW, tooltip = 'Start of the window as HH:MM, inclusive - the highlight begins on the first bar that has reached this time. A malformed value (wrong shape, hour outside 0-23, minute outside 0-59) disables the indicator.')
-endTimeInput = input.string('10:30', 'End time', group = GRP_WINDOW, tooltip = 'End of the window as HH:MM, exclusive - the highlight ends on the last bar before this time. An end earlier than the start wraps the window over midnight, e.g. 22:00-02:00.')
+startTimeInput = input.string('17:30', 'Start time', group = GRP_WINDOW, tooltip = 'Start of the window as HH:MM, inclusive - the highlight begins on the first bar that has reached this time. A malformed value (wrong shape, hour outside 0-23, minute outside 0-59) disables the indicator.')
+endTimeInput = input.string('18:00', 'End time', group = GRP_WINDOW, tooltip = 'End of the window as HH:MM, exclusive - the highlight ends on the last bar before this time. An end earlier than the start wraps the window over midnight, e.g. 22:00-02:00.')
 
 GRP_GENERAL = 'General'
 tzMode = input.string('Warsaw', 'Time zone', options = ['Warsaw', 'London', 'New York', 'Exchange', 'UTC', 'Custom'], group = GRP_GENERAL, tooltip = 'The zone the start and end times are computed in. Set it to the same zone the chart time axis shows, otherwise the highlight lands shifted against the axis.')
 tzCustom = input.string('Europe/Warsaw', 'Custom time zone (IANA)', group = GRP_GENERAL, tooltip = 'Used only when "Custom" is selected. E.g. Europe/Berlin, America/Chicago, Asia/Tokyo.')
 
 GRP_APPEARANCE = 'Appearance'
-bgUpColor = input.color(color.new(#BA8FFF, 90), 'Up color', group = GRP_APPEARANCE, tooltip = 'Used when the price has risen inside the window - the latest price inside it is above the price at the start time.')
-bgDownColor = input.color(color.new(#FDD835, 90), 'Down color', group = GRP_APPEARANCE, tooltip = 'Used when the price has fallen inside the window - the latest price inside it is below the price at the start time.')
-bgFlatColor = input.color(color.new(#787B86, 90), 'Unchanged color', group = GRP_APPEARANCE, tooltip = 'Used when the price has not moved inside the window, and when the direction cannot be established - the lower-timeframe data TradingView provides does not reach every bar of a long history, and older windows on large chart timeframes stay neutral.')
+bgUpColor = input.color(color.new(#089981, 70), 'Up color', group = GRP_APPEARANCE, tooltip = 'Used when the price has risen inside the window - the latest price inside it is above the price at the start time.')
+bgDownColor = input.color(color.new(#F23645, 70), 'Down color', group = GRP_APPEARANCE, tooltip = 'Used when the price has fallen inside the window - the latest price inside it is below the price at the start time.')
+bgFlatColor = input.color(color.new(#787B86, 70), 'Unchanged color', group = GRP_APPEARANCE, tooltip = 'Used when the price has not moved inside the window, and when the direction cannot be established - the lower-timeframe data TradingView provides does not reach every bar of a long history, and older windows on large chart timeframes stay neutral.')
 showBorder = input.bool(false, 'Show border', group = GRP_APPEARANCE, tooltip = 'Draws the outline of the rectangle. The left and right edges mark the exact bars the window starts and ends on.')
-borderUpColor = input.color(color.new(#BA8FFF, 40), 'Border up color', group = GRP_APPEARANCE)
-borderDownColor = input.color(color.new(#FDD835, 40), 'Border down color', group = GRP_APPEARANCE)
-borderFlatColor = input.color(color.new(#787B86, 40), 'Border unchanged color', group = GRP_APPEARANCE)
-borderStyleName = input.string('Dashed', 'Border style', options = ['Solid', 'Dashed', 'Dotted'], group = GRP_APPEARANCE)
+borderUpColor = input.color(color.new(#089981, 50), 'Border up color', group = GRP_APPEARANCE)
+borderDownColor = input.color(color.new(#F23645, 50), 'Border down color', group = GRP_APPEARANCE)
+borderFlatColor = input.color(color.new(#787B86, 50), 'Border unchanged color', group = GRP_APPEARANCE)
+borderStyleName = input.string('Solid', 'Border style', options = ['Solid', 'Dashed', 'Dotted'], group = GRP_APPEARANCE)
 borderWidth = input.int(1, 'Border width', minval = 1, maxval = 4, group = GRP_APPEARANCE)
 
 tz = switch tzMode

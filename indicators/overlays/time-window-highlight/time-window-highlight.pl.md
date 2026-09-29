@@ -24,7 +24,7 @@ Jeden podświetlony prostokąt dziennie, obejmujący świece mieszczące się w 
     ├────────── jeden dzień handlowy ─────┤
 ```
 
-**Kolor mówi o kierunku.** Liczony jest między **minutą otwarcia okna** a ostatnią minutą w jego środku: fiolet, gdy cena urosła, żółty gdy spadła, szary gdy leży dokładnie na poziomie otwarcia. Trwające okno zmienia kolor, gdy cena przecina ten poziom; zamknięte zachowuje swój końcowy stan, więc na pierwszy rzut oka widać, które dni w tym oknie rosły, a które spadały.
+**Kolor mówi o kierunku.** Liczony jest między **minutą otwarcia okna** a ostatnią minutą w jego środku: zielony, gdy cena urosła, czerwony gdy spadła, szary gdy leży dokładnie na poziomie otwarcia. Trwające okno zmienia kolor, gdy cena przecina ten poziom; zamknięte zachowuje swój końcowy stan, więc na pierwszy rzut oka widać, które dni w tym oknie rosły, a które spadały.
 
 Obie wartości pochodzą z **danych 1-minutowych**, a nie ze świec wykresu, więc kolor nie zmienia się przy przełączaniu interwału. Zobacz [Dlaczego kierunek liczony jest z danych 1-minutowych](#dlaczego-kierunek-liczony-jest-z-danych-1-minutowych).
 
@@ -84,8 +84,8 @@ Wszystkie nazwane strefy to identyfikatory IANA, więc **czas letni obsługiwany
 
 ### Window
 
-- **Start time** _(domyślnie `09:30`)_ - tekst `HH:MM`, włącznie.
-- **End time** _(domyślnie `10:30`)_ - tekst `HH:MM`, wyłącznie. Wcześniejsza niż start oznacza okno przechodzące przez północ.
+- **Start time** _(domyślnie `17:30`)_ - tekst `HH:MM`, włącznie.
+- **End time** _(domyślnie `18:00`)_ - tekst `HH:MM`, wyłącznie. Wcześniejsza niż start oznacza okno przechodzące przez północ.
 
 ### General
 
@@ -94,14 +94,14 @@ Wszystkie nazwane strefy to identyfikatory IANA, więc **czas letni obsługiwany
 
 ### Appearance
 
-- **Up color** _(domyślnie `#BA8FFF` przy 90% przezroczystości)_ - jasny fiolet, używany gdy cena w oknie urosła. Na tyle blady, że świece pozostają czytelne.
-- **Down color** _(domyślnie `#FDD835` przy 90% przezroczystości)_ - żółty, używany gdy cena w oknie spadła.
-- **Unchanged color** _(domyślnie `#787B86` przy 90% przezroczystości)_ - neutralny szary, używany gdy cena leży dokładnie na poziomie otwarcia okna albo gdy nie da się go ustalić z danych minutowych.
+- **Up color** _(domyślnie `#089981` przy 70% przezroczystości)_ - zielony, używany gdy cena w oknie urosła.
+- **Down color** _(domyślnie `#F23645` przy 70% przezroczystości)_ - czerwony, używany gdy cena w oknie spadła.
+- **Unchanged color** _(domyślnie `#787B86` przy 70% przezroczystości)_ - neutralny szary, używany gdy cena leży dokładnie na poziomie otwarcia okna albo gdy nie da się go ustalić z danych minutowych.
 - **Show border** _(domyślnie wyłączone)_ - rysuje obrys prostokąta. Lewa i prawa krawędź zaznaczają wtedy dokładnie te świece, na których okno się zaczyna i kończy.
-- **Border up color** _(domyślnie `#BA8FFF` przy 40% przezroczystości)_.
-- **Border down color** _(domyślnie `#FDD835` przy 40% przezroczystości)_.
-- **Border unchanged color** _(domyślnie `#787B86` przy 40% przezroczystości)_.
-- **Border style** _(domyślnie Dashed)_ - Solid / Dashed / Dotted.
+- **Border up color** _(domyślnie `#089981` przy 50% przezroczystości)_.
+- **Border down color** _(domyślnie `#F23645` przy 50% przezroczystości)_.
+- **Border unchanged color** _(domyślnie `#787B86` przy 50% przezroczystości)_.
+- **Border style** _(domyślnie Solid)_ - Solid / Dashed / Dotted.
 - **Border width** _(domyślnie 1)_ - zakres `1`-`4`.
 
 ---
