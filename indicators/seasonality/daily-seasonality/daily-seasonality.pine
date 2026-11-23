@@ -13,31 +13,30 @@ indicator('Daily Seasonality', overlay = true)
 // day of the bar's open time. Forex, futures and CFD daily bars open the evening
 // before (e.g. Monday's bar opens Sunday 17:00 New York), so dayofweek(time)
 // labeled them with the previous day and Monday was painted as Sunday.
-// Colors: a rainbow across the week (Monday=red → Sunday=violet).
+// Default colors avoid red and green, so the background never reads as a
+// bullish/bearish signal. Every day's color can be changed in the settings.
 
 transp         = input.int(title='Transparency (0-100)', defval=80, minval=0, maxval=100, step=5)
 showLegend     = input.bool(title='Show legend', defval=true)
 legendPosition = input.string(title='Legend position', defval='Top right', options=['Top left', 'Top right', 'Bottom left', 'Bottom right'])
 
-// Enable/disable individual days of the week.
+// Enable/disable individual days of the week and pick their colors.
 // Useful e.g. for markets without a weekend - Saturday and Sunday can be turned off.
 gDays = 'Days of the week'
-useMon = input.bool(title='Monday',    defval=true, group=gDays)
-useTue = input.bool(title='Tuesday',   defval=true, group=gDays)
-useWed = input.bool(title='Wednesday', defval=true, group=gDays)
-useThu = input.bool(title='Thursday',  defval=true, group=gDays)
-useFri = input.bool(title='Friday',    defval=true, group=gDays)
-useSat = input.bool(title='Saturday',  defval=true, group=gDays)
-useSun = input.bool(title='Sunday',    defval=true, group=gDays)
-
-// 7 colors - a rainbow across the week
-colMon = color.rgb(230, 80, 80)    // Monday - red
-colTue = color.rgb(240, 150, 60)   // Tuesday - orange
-colWed = color.rgb(240, 215, 60)   // Wednesday - yellow
-colThu = color.rgb(100, 200, 80)   // Thursday - green
-colFri = color.rgb(70, 200, 200)   // Friday - turquoise
-colSat = color.rgb(80, 130, 230)   // Saturday - blue
-colSun = color.rgb(180, 90, 200)   // Sunday - violet
+useMon = input.bool(title='Monday',    defval=true, group=gDays, inline='mon')
+colMon = input.color(title='', defval=color.rgb(66, 133, 244),  group=gDays, inline='mon')   // blue
+useTue = input.bool(title='Tuesday',   defval=true, group=gDays, inline='tue')
+colTue = input.color(title='', defval=color.rgb(156, 39, 176),  group=gDays, inline='tue')   // purple
+useWed = input.bool(title='Wednesday', defval=true, group=gDays, inline='wed')
+colWed = input.color(title='', defval=color.rgb(255, 152, 0),   group=gDays, inline='wed')   // orange
+useThu = input.bool(title='Thursday',  defval=true, group=gDays, inline='thu')
+colThu = input.color(title='', defval=color.rgb(0, 188, 212),   group=gDays, inline='thu')   // cyan
+useFri = input.bool(title='Friday',    defval=true, group=gDays, inline='fri')
+colFri = input.color(title='', defval=color.rgb(255, 235, 59),  group=gDays, inline='fri')   // yellow
+useSat = input.bool(title='Saturday',  defval=true, group=gDays, inline='sat')
+colSat = input.color(title='', defval=color.rgb(158, 158, 158), group=gDays, inline='sat')   // gray
+useSun = input.bool(title='Sunday',    defval=true, group=gDays, inline='sun')
+colSun = input.color(title='', defval=color.rgb(141, 110, 99),  group=gDays, inline='sun')   // brown
 
 // time_tradingday is midnight UTC of the trading day, so read it in UTC
 d = dayofweek(time_tradingday, 'UTC')

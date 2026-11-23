@@ -12,11 +12,11 @@ Wersja polska: [`daily-seasonality.pl.md`](./daily-seasonality.pl.md)
 
 The script reads the weekday of the trading day each candle belongs to (`dayofweek(time_tradingday, 'UTC')`) and paints the background with the color assigned to that weekday. Nothing is computed or forecast - it is a pure **time marker** that lets your eyes do the pattern matching.
 
-The 7 colors form a rainbow across the week, so neighboring days sit next to each other on the spectrum:
+The 7 default colors deliberately skip red and green, so the background never reads as a bullish or bearish signal. Every color can be changed in the settings:
 
 ```
  Mon    Tue    Wed    Thu    Fri    Sat    Sun
- red   orange yellow green  turq.  blue  violet
+ blue  purple orange  cyan  yellow  gray  brown
  ███    ███    ███    ███    ███    ███    ███
  └──────── trading week ───────┘└─ weekend ─┘
 ```
@@ -46,9 +46,10 @@ On an intraday chart every day becomes a vertical band of one color, so a week i
 
 ### Days of the week
 
-Each of the 7 days has its own on/off switch, all enabled by default:
+Each of the 7 days has its own on/off switch and a color picker next to it, all enabled by default:
 
 - **Monday**, **Tuesday**, **Wednesday**, **Thursday**, **Friday**, **Saturday**, **Sunday** _(all default on)_.
+- **Color** _(defaults: blue, purple, orange, cyan, yellow, gray, brown)_ - the background color of that day. **Transparency** is applied on top of it.
 
 A disabled day gets **no background at all** (`na`) and disappears from the legend. That is handy on markets with no weekend - switch Saturday and Sunday off and the chart stays clean - or when you want to isolate a single weekday and let everything else fade out.
 

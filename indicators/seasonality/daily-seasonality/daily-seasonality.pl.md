@@ -12,11 +12,11 @@ Wersja angielska: [`daily-seasonality.md`](./daily-seasonality.md)
 
 Skrypt odczytuje dzień tygodnia dnia handlowego, do którego należy świeca (`dayofweek(time_tradingday, 'UTC')`), i maluje tło kolorem przypisanym do tego dnia tygodnia. Nic nie jest liczone ani prognozowane - to czysty **znacznik czasu**, który pozwala twoim oczom samodzielnie dopasowywać wzorce.
 
-7 kolorów układa się w tęczę przez cały tydzień, więc sąsiednie dni leżą obok siebie na widmie:
+7 domyślnych kolorów celowo pomija czerwony i zielony, żeby tło nigdy nie wyglądało jak sygnał wzrostu albo spadku. Każdy kolor można zmienić w ustawieniach:
 
 ```
  Pon    Wt     Śr     Czw    Pt     Sob    Nd
- czer. pomar. żółty  ziel.  turk.  nieb. fiol.
+ nieb.  fiol. pomar. błęk.  żółty  szary  brąz
  ███    ███    ███    ███    ███    ███    ███
  └────── tydzień handlowy ─────┘└─ weekend ─┘
 ```
@@ -46,9 +46,10 @@ Na wykresie intraday każdy dzień staje się pionowym pasem jednego koloru, wi�
 
 ### Dni tygodnia
 
-Każdy z 7 dni ma własny przełącznik, wszystkie domyślnie włączone:
+Każdy z 7 dni ma własny przełącznik i obok niego wybór koloru, wszystkie domyślnie włączone:
 
 - **Monday** (poniedziałek), **Tuesday** (wtorek), **Wednesday** (środa), **Thursday** (czwartek), **Friday** (piątek), **Saturday** (sobota), **Sunday** (niedziela) _(wszystkie domyślnie włączone)_.
+- **Kolor** _(domyślnie: niebieski, fioletowy, pomarańczowy, błękitny, żółty, szary, brązowy)_ - kolor tła danego dnia. **Transparency** nakłada się na niego.
 
 Wyłączony dzień dostaje **w ogóle brak tła** (`na`) i znika z legendy. To wygodne na rynkach bez weekendu - wyłącz sobotę i niedzielę, a wykres zostaje czysty - albo gdy chcesz wyizolować jeden dzień tygodnia i pozwolić całej reszcie zblednąć.
 
