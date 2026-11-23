@@ -9,7 +9,10 @@ indicator('Daily Seasonality', overlay = true)
 // Colors the chart background differently depending on the day of the week.
 // Works best on intraday and daily charts - the recurring weekly pattern
 // becomes visible (e.g. low volatility on Friday vs movement on Monday).
-// Time zone: the exchange default (same as dayofweek() without a timezone argument).
+// Day = the trading day the bar belongs to (time_tradingday), not the calendar
+// day of the bar's open time. Forex, futures and CFD daily bars open the evening
+// before (e.g. Monday's bar opens Sunday 17:00 New York), so dayofweek(time)
+// labeled them with the previous day and Monday was painted as Sunday.
 // Colors: a rainbow across the week (Monday=red → Sunday=violet).
 
 transp         = input.int(title='Transparency (0-100)', defval=80, minval=0, maxval=100, step=5)
@@ -36,7 +39,8 @@ colFri = color.rgb(70, 200, 200)   // Friday - turquoise
 colSat = color.rgb(80, 130, 230)   // Saturday - blue
 colSun = color.rgb(180, 90, 200)   // Sunday - violet
 
-d = dayofweek(time)
+// time_tradingday is midnight UTC of the trading day, so read it in UTC
+d = dayofweek(time_tradingday, 'UTC')
 
 bgCol = switch d
     dayofweek.monday    => useMon ? color.new(colMon, transp) : na

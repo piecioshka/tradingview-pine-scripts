@@ -10,7 +10,7 @@ Wersja polska: [`daily-seasonality.pl.md`](./daily-seasonality.pl.md)
 
 ## 🧠 What it shows
 
-The script reads `dayofweek(time)` for each candle and paints the background with the color assigned to that weekday. Nothing is computed or forecast - it is a pure **time marker** that lets your eyes do the pattern matching.
+The script reads the weekday of the trading day each candle belongs to (`dayofweek(time_tradingday, 'UTC')`) and paints the background with the color assigned to that weekday. Nothing is computed or forecast - it is a pure **time marker** that lets your eyes do the pattern matching.
 
 The 7 colors form a rainbow across the week, so neighboring days sit next to each other on the spectrum:
 
@@ -34,7 +34,7 @@ On an intraday chart every day becomes a vertical band of one color, so a week i
 
 **Works best on intraday and daily charts.** On a daily chart each candle gets exactly one color; on intraday charts the color changes at each day boundary. Above 1D the coloring loses meaning, because a weekly or monthly candle only reports its opening day.
 
-**Time zone:** the exchange default - the same as calling `dayofweek()` without a timezone argument. A market whose session opens in the evening local time may therefore be labeled with the exchange's calendar day, not yours.
+**Trading day, not calendar day:** a bar is labeled with the trading day it belongs to. On forex, futures and CFDs the daily bar opens the evening before (Monday's bar opens on Sunday evening in New York), so it still counts as Monday.
 
 ---
 
@@ -67,7 +67,7 @@ A disabled day gets **no background at all** (`na`) and disappears from the lege
 
 - **No statistics.** The indicator does not average returns per weekday or count anything. It colors time; verifying an edge is up to you.
 - **Timeframe sensitivity.** Above 1D one candle covers several days and only the opening day's color is used, so the effect disappears.
-- **Time zone dependence.** The exchange calendar decides which day a bar belongs to; sessions crossing midnight can look shifted relative to your local view.
+- **Trading day, not your local day.** The exchange's trading day decides which day a bar belongs to; on intraday charts the evening bars before midnight (e.g. Sunday 23:00) already carry the next day's color.
 - The legend is a table drawn on the **last bar only** - it reflects the current input state, not history.
 
 ---

@@ -10,7 +10,7 @@ Wersja angielska: [`daily-seasonality.md`](./daily-seasonality.md)
 
 ## 🧠 Co pokazuje
 
-Skrypt odczytuje `dayofweek(time)` dla każdej świecy i maluje tło kolorem przypisanym do tego dnia tygodnia. Nic nie jest liczone ani prognozowane - to czysty **znacznik czasu**, który pozwala twoim oczom samodzielnie dopasowywać wzorce.
+Skrypt odczytuje dzień tygodnia dnia handlowego, do którego należy świeca (`dayofweek(time_tradingday, 'UTC')`), i maluje tło kolorem przypisanym do tego dnia tygodnia. Nic nie jest liczone ani prognozowane - to czysty **znacznik czasu**, który pozwala twoim oczom samodzielnie dopasowywać wzorce.
 
 7 kolorów układa się w tęczę przez cały tydzień, więc sąsiednie dni leżą obok siebie na widmie:
 
@@ -34,7 +34,7 @@ Na wykresie intraday każdy dzień staje się pionowym pasem jednego koloru, wi�
 
 **Najlepiej działa na wykresach intraday i dziennych.** Na wykresie dziennym każda świeca dostaje dokładnie jeden kolor; na wykresach intraday kolor zmienia się na każdej granicy dnia. Powyżej 1D kolorowanie traci sens, bo świeca tygodniowa albo miesięczna zgłasza tylko dzień swojego otwarcia.
 
-**Strefa czasowa:** domyślna giełdy - tak samo jak wywołanie `dayofweek()` bez argumentu strefy czasowej. Rynek, którego sesja otwiera się wieczorem czasu lokalnego, może więc zostać podpisany dniem kalendarzowym giełdy, a nie twoim.
+**Dzień handlowy, nie kalendarzowy:** słupek dostaje dzień handlowy, do którego należy. Na forex, kontraktach terminowych i CFD dzienna świeca otwiera się poprzedniego wieczoru (poniedziałkowa w niedzielę wieczorem czasu nowojorskiego), a i tak liczy się jako poniedziałek.
 
 ---
 
@@ -67,7 +67,7 @@ Wyłączony dzień dostaje **w ogóle brak tła** (`na`) i znika z legendy. To w
 
 - **Brak statystyk.** Wskaźnik nie uśrednia stóp zwrotu per dzień tygodnia i niczego nie liczy. Koloruje czas; weryfikacja przewagi należy do ciebie.
 - **Wrażliwość na interwał.** Powyżej 1D jedna świeca obejmuje kilka dni i używany jest tylko kolor dnia otwarcia, więc efekt znika.
-- **Zależność od strefy czasowej.** Kalendarz giełdy decyduje, do którego dnia należy słupek; sesje przechodzące przez północ mogą wyglądać na przesunięte względem twojego lokalnego widoku.
+- **Dzień handlowy, nie twój lokalny.** O dniu słupka decyduje dzień handlowy giełdy; na wykresach intraday wieczorne słupki przed północą (np. niedziela 23:00) mają już kolor kolejnego dnia.
 - Legenda to tabela rysowana **tylko na ostatnim słupku** - odzwierciedla bieżący stan ustawień, nie historię.
 
 ---
