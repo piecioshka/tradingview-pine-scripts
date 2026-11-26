@@ -81,9 +81,9 @@ By default the conditions are checked only once the candle [b]closes[/b] ([i]Sig
 [b]Parameters (as in xStation)[/b]
 
 [list]
-[*][b]Max/Min of (bars)[/b] [i](default 5)[/i] - how many previous candles the signal candle must out-low / out-high.
-[*][b]Average Spread of (bars)[/b] [i](default 5)[/i] - window for the average range.
-[*][b]Average Density of (bars)[/b] [i](default 5)[/i] - window for the average density.
+[*][b]Max/Min of (bars)[/b] [i](default 10)[/i] - how many previous candles the signal candle must out-low / out-high.
+[*][b]Average Spread of (bars)[/b] [i](default 3)[/i] - window for the average range.
+[*][b]Average Density of (bars)[/b] [i](default 30)[/i] - window for the average density.
 [*][b]Spread condition[/b] [i](default on)[/i] - toggle for the "candle must not be too big" filter.
 [*][b]Spread Factor[/b] [i](default 1.4)[/i] - how much larger than the average range the signal candle may be.
 [*][b]Density Factor[/b] [i](default 2)[/i] - how many times the average density the candle must reach.
@@ -118,7 +118,7 @@ The script exposes a hidden [b]Signal[/b] series: [b]+1[/b] (accumulation), [b]-
 The implementation was verified empirically (2026-08-18): signals recomputed [b]independently[/b] (Node.js, same formulas) from OHLCV bars pulled off a live TradingView chart (COMEX:GC1!, 60m, 300 bars) and compared with the markers the Pine script actually drew:
 
 [list]
-[*]default parameters → [b]1 signal, exact match[/b] (and 299 bars correctly without a marker),
+[*]the defaults of that time (Max/Min 5, Average Spread 5, Average Density 5) → [b]1 signal, exact match[/b] (and 299 bars correctly without a marker),
 [*]relaxed parameters (Max/Min 3, Spread Factor 2.5, Density Factor 1.2) → [b]63 signals, exact match[/b], zero missing, zero extra.
 [/list]
 

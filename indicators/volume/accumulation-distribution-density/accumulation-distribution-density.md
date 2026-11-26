@@ -60,9 +60,11 @@ By default the conditions are checked only once the candle **closes** (_Signal o
 
 ### Parameters (as in xStation)
 
-- **Max/Min of (bars)** _(default 5)_ - how many previous candles the signal candle must out-low / out-high.
-- **Average Spread of (bars)** _(default 5)_ - window for the average range.
-- **Average Density of (bars)** _(default 5)_ - window for the average density.
+Input names follow xStation. The three window lengths default to 10 / 3 / 30 instead of the xStation 5 / 5 / 5 - see "Which window lengths work best" below.
+
+- **Max/Min of (bars)** _(default 10)_ - how many previous candles the signal candle must out-low / out-high.
+- **Average Spread of (bars)** _(default 3)_ - window for the average range.
+- **Average Density of (bars)** _(default 30)_ - window for the average density.
 - **Spread condition** _(default on)_ - toggle for the "candle must not be too big" filter.
 - **Spread Factor** _(default 1.4)_ - how much larger than the average range the signal candle may be.
 - **Density Factor** _(default 2)_ - how many times the average density the candle must reach.
@@ -97,7 +99,7 @@ The script exposes a hidden **Signal** series: `+1` (accumulation), `-1` (distri
 
 The implementation was verified empirically (2026-08-18): signals recomputed **independently** (Node.js, same formulas) from OHLCV bars pulled off a live TradingView chart (COMEX:GC1!, 60m, 300 bars) and compared with the markers the Pine script actually drew:
 
-- default parameters → **1 signal, exact match** (and 299 bars correctly without a marker),
+- the defaults of that time (Max/Min 5, Average Spread 5, Average Density 5) → **1 signal, exact match** (and 299 bars correctly without a marker),
 - relaxed parameters (Max/Min 3, Spread Factor 2.5, Density Factor 1.2) → **63 signals, exact match**, zero missing, zero extra.
 
 The script does exactly what this note describes.
@@ -115,7 +117,7 @@ How it was measured:
 - **1 ATR race** - how often price moved 1 ATR(14) in the signal direction before moving 1 ATR against it (30-bar horizon). 50% is a coin flip.
 - Parameters were picked on the first 60% of the data; the numbers below come from the last 40%.
 
-Result for a single set, **Max/Min 10, Average Spread 3, Average Density 30**, against the default 5 / 5 / 5:
+Result for a single set, **Max/Min 10, Average Spread 3, Average Density 30**, against the xStation default 5 / 5 / 5. This set is the default of the script since 2026-11-26:
 
 | Symbol | Timeframe | Signals 5/5/5 | Hit rate 5/5/5 | Signals 10/3/30 | Hit rate 10/3/30 | Baseline | 1 ATR race 10/3/30 |
 | ------ | --------- | ------------- | -------------- | --------------- | ---------------- | -------- | ------------------ |
@@ -132,7 +134,7 @@ Result for a single set, **Max/Min 10, Average Spread 3, Average Density 30**, a
 
 Takeaways:
 
-- **Max/Min of (bars)**: 8-13 comes out best on every timeframe and both instruments; 10 is the safe pick. The default 5 produces more signals in the middle of a move.
+- **Max/Min of (bars)**: 8-13 comes out best on every timeframe and both instruments; 10 is the safe pick. The xStation default of 5 produces more signals in the middle of a move.
 - **Average Spread of (bars)**: 3-5 from 5 min up. On 1 min the length of this window does not matter.
 - **Average Density of (bars)**: 20-50. A longer average gives more signals at a similar hit rate. On 1 h for UKOIL, 20 did better (hit rate 40.7%, race 58.4%, 231 signals).
 - The 10 / 3 / 30 set has a higher hit rate than 5 / 5 / 5 in 8 of 10 cases and usually gives 2-3 times more signals.

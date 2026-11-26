@@ -60,9 +60,11 @@ Domyślnie warunki sprawdzane są dopiero po **zamknięciu** świecy (_Signal on
 
 ### Parameters (as in xStation) - parametry jak w xStation
 
-- **Max/Min of (bars)** (liczba świec do ekstremum) _(domyślnie 5)_ - ile poprzednich świec świeca sygnałowa musi przebić dołkiem / szczytem.
-- **Average Spread of (bars)** (okno średniego zakresu) _(domyślnie 5)_ - okno dla średniego zakresu.
-- **Average Density of (bars)** (okno średniej gęstości) _(domyślnie 5)_ - okno dla średniej gęstości.
+Nazwy parametrów są takie jak w xStation. Trzy długości okien mają domyślnie 10 / 3 / 30 zamiast 5 / 5 / 5 z xStation - patrz "Jakie długości okien działają najlepiej" niżej.
+
+- **Max/Min of (bars)** (liczba świec do ekstremum) _(domyślnie 10)_ - ile poprzednich świec świeca sygnałowa musi przebić dołkiem / szczytem.
+- **Average Spread of (bars)** (okno średniego zakresu) _(domyślnie 3)_ - okno dla średniego zakresu.
+- **Average Density of (bars)** (okno średniej gęstości) _(domyślnie 30)_ - okno dla średniej gęstości.
 - **Spread condition** (warunek zakresu) _(domyślnie włączone)_ - przełącznik filtra "świeca nie może być za duża".
 - **Spread Factor** (mnożnik zakresu) _(domyślnie 1.4)_ - o ile świeca sygnałowa może być większa od średniego zakresu.
 - **Density Factor** (mnożnik gęstości) _(domyślnie 2)_ - ile razy średnią gęstość musi osiągnąć świeca.
@@ -97,7 +99,7 @@ Skrypt wystawia ukrytą serię **Signal**: `+1` (akumulacja), `-1` (dystrybucja)
 
 Implementacja została zweryfikowana empirycznie (2026-08-18): sygnały przeliczono **niezależnie** (Node.js, te same wzory) ze świec OHLCV pobranych z żywego wykresu TradingView (COMEX:GC1!, 60m, 300 świec) i porównano z markerami, które skrypt Pine faktycznie narysował:
 
-- parametry domyślne → **1 sygnał, pełna zgodność** (i 299 świec poprawnie bez markera),
+- ówczesne parametry domyślne (Max/Min 5, Average Spread 5, Average Density 5) → **1 sygnał, pełna zgodność** (i 299 świec poprawnie bez markera),
 - parametry poluzowane (Max/Min 3, Spread Factor 2.5, Density Factor 1.2) → **63 sygnały, pełna zgodność**, zero brakujących, zero nadmiarowych.
 
 Skrypt robi dokładnie to, co opisuje ta notatka.
@@ -115,7 +117,7 @@ Jak mierzono:
 - **Wyścig 1 ATR** - jak często cena po sygnale przeszła 1 ATR(14) w stronę sygnału, zanim przeszła 1 ATR w przeciwną (horyzont 30 świec). 50% to rzut monetą.
 - Parametry wybierano na pierwszych 60% danych, liczby poniżej pochodzą z ostatnich 40%.
 
-Wynik dla jednego zestawu **Max/Min 10, Average Spread 3, Average Density 30** na tle domyślnego 5 / 5 / 5:
+Wynik dla jednego zestawu **Max/Min 10, Average Spread 3, Average Density 30** na tle domyślnego w xStation 5 / 5 / 5. Od 2026-11-26 ten zestaw jest domyślny w skrypcie:
 
 | Symbol | Interwał | Sygnały 5/5/5 | Trafność 5/5/5 | Sygnały 10/3/30 | Trafność 10/3/30 | Baza  | Wyścig 1 ATR 10/3/30 |
 | ------ | -------- | ------------- | -------------- | --------------- | ---------------- | ----- | -------------------- |
@@ -132,7 +134,7 @@ Wynik dla jednego zestawu **Max/Min 10, Average Spread 3, Average Density 30** n
 
 Wnioski:
 
-- **Max/Min of (bars)**: 8-13 wypada najlepiej na każdym interwale i obu instrumentach, 10 to bezpieczny wybór. Domyślne 5 daje więcej sygnałów w środku ruchu.
+- **Max/Min of (bars)**: 8-13 wypada najlepiej na każdym interwale i obu instrumentach, 10 to bezpieczny wybór. Domyślne w xStation 5 daje więcej sygnałów w środku ruchu.
 - **Average Spread of (bars)**: 3-5 od 5 min wzwyż. Na 1 min długość tego okna nie ma znaczenia.
 - **Average Density of (bars)**: 20-50. Dłuższa średnia daje więcej sygnałów przy podobnej trafności. Na 1 h dla UKOIL lepsze było 20 (trafność 40,7%, wyścig 58,4%, 231 sygnałów).
 - Zestaw 10 / 3 / 30 ma trafność wyższą niż 5 / 5 / 5 w 8 z 10 przypadków i zwykle daje 2-3 razy więcej sygnałów.
