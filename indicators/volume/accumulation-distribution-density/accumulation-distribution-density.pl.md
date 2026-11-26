@@ -160,7 +160,7 @@ Wyścig 1 ATR, procent wygranych:
 
 Wnioski:
 
-- **Max/Min of (bars)**: 8-13 wypada najlepiej na prawie każdym instrumencie i interwale, 10 to bezpieczny wybór. Wartość 5 daje więcej sygnałów w środku ruchu.
+- **Max/Min of (bars)**: w siatce 768 kombinacji, ocenianej miarą łączącą trafność z liczbą złapanych ekstremów, 8-13 wypada najlepiej na prawie każdym instrumencie i interwale, 10 to bezpieczny wybór. Wartość 5 daje więcej sygnałów w środku ruchu, wartości powyżej 20 dają wyższą trafność kosztem liczby sygnałów (patrz niżej).
 - **Average Spread of (bars)** i **Average Density of (bars)**: najczęściej wygrywały krótkie okno zakresu (3-5) i długie okno gęstości (20-50), ale te dwa parametry są mniej stabilne między rynkami niż Max/Min.
 - Zestaw 10 / 3 / 30 ma trafność wyższą niż dawne 5 / 5 / 5 w 61 z 65 przypadków.
 - Przewaga nad bazą jest mała i nie wszędzie: trafność powyżej bazy w 38 z 65 przypadków, wyścig 1 ATR powyżej 50% w 31 z 65, jedno i drugie naraz w 23 z 65. Sama gęstość dokłada niewiele do informacji "to jest nowe ekstremum z 10 świec".
@@ -176,6 +176,84 @@ Zastrzeżenia:
 - Jeden okres i jeden zestaw parametrów; na innych rynkach i w innym czasie może wyjść inaczej.
 
 Markery traktuj jako wskazanie miejsca wartego uwagi, nie jako samodzielny sygnał wejścia.
+
+### Parametry dostrojone pod interwał
+
+Drugi przebieg z 2026-11-26: pełna siatka wszystkich wartości 1-35 dla każdej z trzech długości (42 875 kombinacji) na 15 instrumentach i 5 interwałach. Za najlepszy zestaw przyjęto środek najbardziej trafnego obszaru: trafność liczona razem z sąsiadami (±2 na każdym parametrze), co najmniej 100 sygnałów, cała próba.
+
+Najlepszy zestaw (_Max/Min of_ / _Average Spread of_ / _Average Density of_):
+
+| Symbol  | 1 min        | 5 min        | 15 min       | 30 min       | 1 h          |
+| ------- | ------------ | ------------ | ------------ | ------------ | ------------ |
+| NQ1!    | 35 / 1 / 16  | 16 / 1 / 9   | 10 / 35 / 7  | 35 / 2 / 5   | 19 / 1 / 21  |
+| ES1!    | 34 / 35 / 28 | 23 / 2 / 5   | 13 / 21 / 1  | 34 / 10 / 4  | 24 / 6 / 23  |
+| NK2251! | 35 / 5 / 8   | 34 / 20 / 12 | 28 / 1 / 6   | 23 / 35 / 1  | 12 / 33 / 6  |
+| UKOIL   | 34 / 6 / 24  | 35 / 28 / 14 | 35 / 1 / 1   | 35 / 2 / 35  | 35 / 4 / 21  |
+| NG1!    | 35 / 1 / 3   | 20 / 14 / 3  | 26 / 35 / 1  | 35 / 13 / 34 | 24 / 11 / 19 |
+| GC1!    | 16 / 17 / 1  | 35 / 18 / 27 | 26 / 13 / 35 | 32 / 3 / 35  | 35 / 1 / 18  |
+| SI1!    | 35 / 35 / 32 | 35 / 1 / 14  | 35 / 8 / 30  | 35 / 1 / 4   | 30 / 1 / 16  |
+| CC1!    | 28 / 1 / 31  | 11 / 1 / 11  | 31 / 13 / 1  | 33 / 8 / 6   | 22 / 1 / 12  |
+| HE1!    | 28 / 16 / 1  | 35 / 4 / 27  | 35 / 19 / 9  | 30 / 5 / 4   | 21 / 9 / 1   |
+| USDPLN  | 31 / 1 / 15  | 20 / 4 / 5   | 17 / 5 / 28  | 30 / 15 / 29 | 35 / 5 / 27  |
+| EURUSD  | 35 / 7 / 13  | 31 / 35 / 2  | 25 / 1 / 23  | 35 / 25 / 1  | 11 / 2 / 16  |
+| NVDA    | 35 / 34 / 30 | 22 / 1 / 13  | 10 / 28 / 23 | 11 / 24 / 10 | 27 / 28 / 5  |
+| SNDK    | 13 / 27 / 22 | 35 / 14 / 9  | 11 / 30 / 25 | 10 / 33 / 2  | 4 / 1 / 1 \* |
+| INTC    | 20 / 15 / 1  | 30 / 1 / 6   | 11 / 27 / 26 | 11 / 22 / 14 | 11 / 4 / 15  |
+| BTCUSDT | 35 / 1 / 31  | 35 / 1 / 22  | 20 / 35 / 31 | 32 / 1 / 1   | 22 / 30 / 1  |
+
+Trafność w procentach na całej próbie: zestaw dostrojony / domyślne 10 / 3 / 30:
+
+| Symbol  | 1 min       | 5 min       | 15 min      | 30 min      | 1 h            |
+| ------- | ----------- | ----------- | ----------- | ----------- | -------------- |
+| NQ1!    | 28,4 / 24,5 | 32,0 / 27,6 | 36,4 / 31,4 | 32,4 / 29,5 | 36,3 / 35,4    |
+| ES1!    | 36,0 / 31,9 | 32,8 / 29,9 | 30,7 / 27,9 | 37,9 / 29,9 | 38,8 / 35,8    |
+| NK2251! | 33,3 / 31,3 | 34,3 / 29,4 | 32,6 / 27,6 | 31,0 / 28,4 | 35,1 / 28,9    |
+| UKOIL   | 32,6 / 30,7 | 34,5 / 27,3 | 34,0 / 26,6 | 34,2 / 29,6 | 38,8 / 37,4    |
+| NG1!    | 33,1 / 31,2 | 35,0 / 32,5 | 33,6 / 28,1 | 34,7 / 33,1 | 41,1 / 37,5    |
+| GC1!    | 30,1 / 27,8 | 32,8 / 30,4 | 34,9 / 30,9 | 35,2 / 32,8 | 41,7 / 36,5    |
+| SI1!    | 32,0 / 31,0 | 39,7 / 35,5 | 39,0 / 35,9 | 37,3 / 34,8 | 43,0 / 38,5    |
+| CC1!    | 40,6 / 34,8 | 32,7 / 32,8 | 35,1 / 28,9 | 34,6 / 27,9 | 33,1 / 26,6    |
+| HE1!    | 40,4 / 32,1 | 36,3 / 32,8 | 28,7 / 25,5 | 26,5 / 21,3 | 33,0 / 28,9    |
+| USDPLN  | 32,7 / 28,7 | 30,1 / 23,0 | 29,8 / 26,7 | 34,0 / 26,3 | 40,6 / 30,5    |
+| EURUSD  | 33,1 / 21,3 | 36,6 / 26,3 | 33,0 / 27,7 | 35,9 / 28,1 | 42,0 / 49,2    |
+| NVDA    | 29,7 / 25,4 | 38,4 / 32,8 | 41,0 / 38,5 | 39,9 / 36,8 | 32,2 / 29,0    |
+| SNDK    | 30,4 / 27,9 | 32,5 / 26,2 | 41,4 / 36,3 | 36,1 / 31,6 | 13,9 / 14,3 \* |
+| INTC    | 28,9 / 26,2 | 33,8 / 30,0 | 45,3 / 43,6 | 45,0 / 39,0 | 35,2 / 33,8    |
+| BTCUSDT | 37,5 / 33,7 | 37,7 / 28,7 | 38,5 / 32,7 | 29,7 / 25,0 | 33,9 / 26,9    |
+
+\* domyślny zestaw dał mniej niż 50 sygnałów, porównanie niewiarygodne.
+
+Na tych samych danych, na których go wybrano, zestaw dostrojony ma średnio trafność 34,9% przeciw 30,6% dla 10 / 3 / 30 (dawne 5 / 5 / 5: 23,9%), czyli domyślne są gorsze średnio o 4,3 punktu procentowego. Dostrojony zestaw daje przy tym mniej sygnałów (średnio 319 zamiast 507), bo w 38 z 75 przypadków ma _Max/Min of_ 30 lub więcej.
+
+Ta przewaga nie przenosi się jednak w przyszłość. Gdy zestaw wybrano tą samą metodą tylko na pierwszych 60% danych i sprawdzono na ostatnich 40%, różnica trafności względem 10 / 3 / 30 (w punktach procentowych) wyszła tak:
+
+| Symbol  | 1 min | 5 min | 15 min | 30 min | 1 h   |
+| ------- | ----- | ----- | ------ | ------ | ----- |
+| NQ1!    | -7,4  | +0,1  | +6,6   | -8,8   | -3,2  |
+| ES1!    | -3,8  | -1,0  | -9,7   | -6,7   | -2,8  |
+| NK2251! | +2,9  | +3,3  | +3,6   | -0,9   | +8,8  |
+| UKOIL   | -0,2  | +4,3  | +1,4   | +2,1   | -7,7  |
+| NG1!    | +0,6  | +2,6  | -3,0   | -1,2   | +0,4  |
+| GC1!    | -1,1  | -1,2  | -1,8   | +0,6   | +1,2  |
+| SI1!    | -2,5  | +6,0  | +3,7   | -5,6   | -1,7  |
+| CC1!    | +8,5  | -2,5  | +6,5   | +3,9   | +0,1  |
+| HE1!    | +5,8  | -2,3  | +1,0   | -3,6   | +2,0  |
+| USDPLN  | -9,0  | +1,5  | +3,9   | +2,5   | +8,8  |
+| EURUSD  | +4,5  | +3,6  | -10,1  | -1,4   | -17,2 |
+| NVDA    | -3,7  | -5,6  | -1,8   | +3,0   | +1,9  |
+| SNDK    | -0,4  | +1,6  | +3,7   | 0,0    | -     |
+| INTC    | -1,7  | +2,6  | -2,6   | +2,5   | -5,8  |
+| BTCUSDT | +6,2  | +0,7  | +2,3   | -1,4   | -0,3  |
+
+- Średnia trafność na ostatnich 40% danych: zestaw dostrojony 31,3%, domyślne 10 / 3 / 30 31,5%.
+- Zestaw dostrojony był lepszy w 38 przypadkach, gorszy w 35, równy w 1 (SNDK na 1 h pominięto, za mało sygnałów).
+- Wyścig 1 ATR: 49,1% dla dostrojonego, 49,8% dla domyślnego.
+
+Co z tego wynika:
+
+- Tabela najlepszych zestawów opisuje przeszłość. Jako prognoza nie jest lepsza od jednego zestawu 10 / 3 / 30 dla wszystkiego.
+- Optymalne _Average Spread of_ i _Average Density of_ wypadają dla każdego rynku i interwału gdzie indziej (od 1 do 35) i zmieniają się między pierwszą a drugą częścią danych, więc to w większości szum.
+- Jedyny powtarzalny kierunek to dłuższe _Max/Min of_: mniej sygnałów i wyższa trafność. Rośnie wtedy jednak również baza (średnio 31,6% przy zestawach dostrojonych, 30,6% przy 10), więc sama gęstość nie dokłada więcej.
 
 ---
 

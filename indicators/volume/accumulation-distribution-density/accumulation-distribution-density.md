@@ -160,7 +160,7 @@ Hit rate of the 10 / 3 / 30 set in percent, baseline in parentheses:
 
 Takeaways:
 
-- **Max/Min of (bars)**: 8-13 comes out best on almost every instrument and timeframe; 10 is the safe pick. A value of 5 produces more signals in the middle of a move.
+- **Max/Min of (bars)**: in the 768-combination grid, scored with a measure that combines hit rate with the number of extremes caught, 8-13 comes out best on almost every instrument and timeframe; 10 is the safe pick. A value of 5 produces more signals in the middle of a move, values above 20 give a higher hit rate at the cost of fewer signals (see below).
 - **Average Spread of (bars)** and **Average Density of (bars)**: a short spread window (3-5) and a long density window (20-50) won most often, but these two are less stable across markets than Max/Min.
 - The 10 / 3 / 30 set has a higher hit rate than the former 5 / 5 / 5 in 61 of 65 cases.
 - The edge over the baseline is small and not universal: hit rate above the baseline in 38 of 65 cases, 1 ATR race above 50% in 31 of 65, both at once in 23 of 65. Density itself adds little to the information "this is a new 10-bar extreme".
@@ -176,6 +176,84 @@ Caveats:
 - One period and one parameter set; other markets and other times may behave differently.
 
 Treat the markers as a pointer to a spot worth attention, not as a standalone entry signal.
+
+### Parameters tuned per timeframe
+
+Second run of 2026-11-26: the full grid of every value 1-35 for each of the three lengths (42,875 combinations) on 15 instruments and 5 timeframes. The best set is the centre of the region with the highest hit rate: hit rate pooled with the neighbours (±2 on each parameter), at least 100 signals, whole sample.
+
+Best set (_Max/Min of_ / _Average Spread of_ / _Average Density of_):
+
+| Symbol  | 1 min        | 5 min        | 15 min       | 30 min       | 1 h          |
+| ------- | ------------ | ------------ | ------------ | ------------ | ------------ |
+| NQ1!    | 35 / 1 / 16  | 16 / 1 / 9   | 10 / 35 / 7  | 35 / 2 / 5   | 19 / 1 / 21  |
+| ES1!    | 34 / 35 / 28 | 23 / 2 / 5   | 13 / 21 / 1  | 34 / 10 / 4  | 24 / 6 / 23  |
+| NK2251! | 35 / 5 / 8   | 34 / 20 / 12 | 28 / 1 / 6   | 23 / 35 / 1  | 12 / 33 / 6  |
+| UKOIL   | 34 / 6 / 24  | 35 / 28 / 14 | 35 / 1 / 1   | 35 / 2 / 35  | 35 / 4 / 21  |
+| NG1!    | 35 / 1 / 3   | 20 / 14 / 3  | 26 / 35 / 1  | 35 / 13 / 34 | 24 / 11 / 19 |
+| GC1!    | 16 / 17 / 1  | 35 / 18 / 27 | 26 / 13 / 35 | 32 / 3 / 35  | 35 / 1 / 18  |
+| SI1!    | 35 / 35 / 32 | 35 / 1 / 14  | 35 / 8 / 30  | 35 / 1 / 4   | 30 / 1 / 16  |
+| CC1!    | 28 / 1 / 31  | 11 / 1 / 11  | 31 / 13 / 1  | 33 / 8 / 6   | 22 / 1 / 12  |
+| HE1!    | 28 / 16 / 1  | 35 / 4 / 27  | 35 / 19 / 9  | 30 / 5 / 4   | 21 / 9 / 1   |
+| USDPLN  | 31 / 1 / 15  | 20 / 4 / 5   | 17 / 5 / 28  | 30 / 15 / 29 | 35 / 5 / 27  |
+| EURUSD  | 35 / 7 / 13  | 31 / 35 / 2  | 25 / 1 / 23  | 35 / 25 / 1  | 11 / 2 / 16  |
+| NVDA    | 35 / 34 / 30 | 22 / 1 / 13  | 10 / 28 / 23 | 11 / 24 / 10 | 27 / 28 / 5  |
+| SNDK    | 13 / 27 / 22 | 35 / 14 / 9  | 11 / 30 / 25 | 10 / 33 / 2  | 4 / 1 / 1 \* |
+| INTC    | 20 / 15 / 1  | 30 / 1 / 6   | 11 / 27 / 26 | 11 / 22 / 14 | 11 / 4 / 15  |
+| BTCUSDT | 35 / 1 / 31  | 35 / 1 / 22  | 20 / 35 / 31 | 32 / 1 / 1   | 22 / 30 / 1  |
+
+Hit rate in percent on the whole sample: tuned set / default 10 / 3 / 30:
+
+| Symbol  | 1 min       | 5 min       | 15 min      | 30 min      | 1 h            |
+| ------- | ----------- | ----------- | ----------- | ----------- | -------------- |
+| NQ1!    | 28.4 / 24.5 | 32.0 / 27.6 | 36.4 / 31.4 | 32.4 / 29.5 | 36.3 / 35.4    |
+| ES1!    | 36.0 / 31.9 | 32.8 / 29.9 | 30.7 / 27.9 | 37.9 / 29.9 | 38.8 / 35.8    |
+| NK2251! | 33.3 / 31.3 | 34.3 / 29.4 | 32.6 / 27.6 | 31.0 / 28.4 | 35.1 / 28.9    |
+| UKOIL   | 32.6 / 30.7 | 34.5 / 27.3 | 34.0 / 26.6 | 34.2 / 29.6 | 38.8 / 37.4    |
+| NG1!    | 33.1 / 31.2 | 35.0 / 32.5 | 33.6 / 28.1 | 34.7 / 33.1 | 41.1 / 37.5    |
+| GC1!    | 30.1 / 27.8 | 32.8 / 30.4 | 34.9 / 30.9 | 35.2 / 32.8 | 41.7 / 36.5    |
+| SI1!    | 32.0 / 31.0 | 39.7 / 35.5 | 39.0 / 35.9 | 37.3 / 34.8 | 43.0 / 38.5    |
+| CC1!    | 40.6 / 34.8 | 32.7 / 32.8 | 35.1 / 28.9 | 34.6 / 27.9 | 33.1 / 26.6    |
+| HE1!    | 40.4 / 32.1 | 36.3 / 32.8 | 28.7 / 25.5 | 26.5 / 21.3 | 33.0 / 28.9    |
+| USDPLN  | 32.7 / 28.7 | 30.1 / 23.0 | 29.8 / 26.7 | 34.0 / 26.3 | 40.6 / 30.5    |
+| EURUSD  | 33.1 / 21.3 | 36.6 / 26.3 | 33.0 / 27.7 | 35.9 / 28.1 | 42.0 / 49.2    |
+| NVDA    | 29.7 / 25.4 | 38.4 / 32.8 | 41.0 / 38.5 | 39.9 / 36.8 | 32.2 / 29.0    |
+| SNDK    | 30.4 / 27.9 | 32.5 / 26.2 | 41.4 / 36.3 | 36.1 / 31.6 | 13.9 / 14.3 \* |
+| INTC    | 28.9 / 26.2 | 33.8 / 30.0 | 45.3 / 43.6 | 45.0 / 39.0 | 35.2 / 33.8    |
+| BTCUSDT | 37.5 / 33.7 | 37.7 / 28.7 | 38.5 / 32.7 | 29.7 / 25.0 | 33.9 / 26.9    |
+
+\* the default set produced fewer than 50 signals, the comparison is unreliable.
+
+On the same data it was picked on, the tuned set averages a 34.9% hit rate against 30.6% for 10 / 3 / 30 (the former 5 / 5 / 5: 23.9%), so the defaults are worse by 4.3 percentage points on average. The tuned set also gives fewer signals (319 on average instead of 507), because in 38 of 75 cases its _Max/Min of_ is 30 or more.
+
+That advantage does not carry forward. When the set was picked with the same method on the first 60% of the data only and checked on the last 40%, the hit rate difference against 10 / 3 / 30 (in percentage points) was:
+
+| Symbol  | 1 min | 5 min | 15 min | 30 min | 1 h   |
+| ------- | ----- | ----- | ------ | ------ | ----- |
+| NQ1!    | -7.4  | +0.1  | +6.6   | -8.8   | -3.2  |
+| ES1!    | -3.8  | -1.0  | -9.7   | -6.7   | -2.8  |
+| NK2251! | +2.9  | +3.3  | +3.6   | -0.9   | +8.8  |
+| UKOIL   | -0.2  | +4.3  | +1.4   | +2.1   | -7.7  |
+| NG1!    | +0.6  | +2.6  | -3.0   | -1.2   | +0.4  |
+| GC1!    | -1.1  | -1.2  | -1.8   | +0.6   | +1.2  |
+| SI1!    | -2.5  | +6.0  | +3.7   | -5.6   | -1.7  |
+| CC1!    | +8.5  | -2.5  | +6.5   | +3.9   | +0.1  |
+| HE1!    | +5.8  | -2.3  | +1.0   | -3.6   | +2.0  |
+| USDPLN  | -9.0  | +1.5  | +3.9   | +2.5   | +8.8  |
+| EURUSD  | +4.5  | +3.6  | -10.1  | -1.4   | -17.2 |
+| NVDA    | -3.7  | -5.6  | -1.8   | +3.0   | +1.9  |
+| SNDK    | -0.4  | +1.6  | +3.7   | 0.0    | -     |
+| INTC    | -1.7  | +2.6  | -2.6   | +2.5   | -5.8  |
+| BTCUSDT | +6.2  | +0.7  | +2.3   | -1.4   | -0.3  |
+
+- Mean hit rate on the last 40% of the data: tuned set 31.3%, default 10 / 3 / 30 31.5%.
+- The tuned set was better in 38 cases, worse in 35, equal in 1 (SNDK on 1 h skipped, too few signals).
+- 1 ATR race: 49.1% for the tuned set, 49.8% for the default.
+
+What follows:
+
+- The table of best sets describes the past. As a forecast it is no better than the single 10 / 3 / 30 set for everything.
+- The optimal _Average Spread of_ and _Average Density of_ land somewhere else for every market and timeframe (anywhere from 1 to 35) and change between the first and the second part of the data, so they are mostly noise.
+- The only repeatable direction is a longer _Max/Min of_: fewer signals and a higher hit rate. The baseline rises with it though (31.6% on average for the tuned sets, 30.6% at 10), so density itself adds no more.
 
 ---
 
