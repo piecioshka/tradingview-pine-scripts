@@ -104,6 +104,46 @@ Skrypt robi dokładnie to, co opisuje ta notatka.
 
 ---
 
+## 🔬 Jakie długości okien działają najlepiej
+
+Badanie z 2026-11-26: siatka 768 kombinacji trzech długości (_Max/Min of_ 2-50, _Average Spread of_ 3-50, _Average Density of_ 3-50) przeliczona niezależnie (Node.js, te same wzory) na 20 000 świec na interwał dla CME_MINI:NQ1! i TVC:UKOIL. Pozostałe parametry domyślne (Spread Factor 1.4, Density Factor 2, Bar close 0).
+
+Jak mierzono:
+
+- **Trafność** - odsetek sygnałów, które wypadły na faktycznym dołku lub szczycie (ekstremum z 10 świec w obie strony, z tolerancją jednej świecy).
+- **Baza** - ta sama trafność dla każdej świecy, która ustanawia nowe ekstremum z _Max/Min of_ świec, bez warunków gęstości i zakresu. Pokazuje, ile wnosi sama gęstość.
+- **Wyścig 1 ATR** - jak często cena po sygnale przeszła 1 ATR(14) w stronę sygnału, zanim przeszła 1 ATR w przeciwną (horyzont 30 świec). 50% to rzut monetą.
+- Parametry wybierano na pierwszych 60% danych, liczby poniżej pochodzą z ostatnich 40%.
+
+Wynik dla jednego zestawu **Max/Min 10, Average Spread 3, Average Density 30** na tle domyślnego 5 / 5 / 5:
+
+| Symbol | Interwał | Sygnały 5/5/5 | Trafność 5/5/5 | Sygnały 10/3/30 | Trafność 10/3/30 | Baza  | Wyścig 1 ATR 10/3/30 |
+| ------ | -------- | ------------- | -------------- | --------------- | ---------------- | ----- | -------------------- |
+| NQ1!   | 1 min    | 150           | 27,3%          | 157             | 29,9%            | 27,4% | 52,9%                |
+| NQ1!   | 5 min    | 85            | 32,9%          | 164             | 30,5%            | 27,3% | 50,0%                |
+| NQ1!   | 15 min   | 91            | 36,3%          | 301             | 35,5%            | 26,2% | 52,8%                |
+| NQ1!   | 30 min   | 150           | 26,7%          | 471             | 29,7%            | 26,2% | 47,0%                |
+| NQ1!   | 1 h      | 194           | 29,4%          | 396             | 32,6%            | 27,5% | 45,2%                |
+| UKOIL  | 1 min    | 146           | 25,3%          | 143             | 30,1%            | 31,7% | 49,0%                |
+| UKOIL  | 5 min    | 123           | 27,6%          | 155             | 33,5%            | 30,0% | 55,2%                |
+| UKOIL  | 15 min   | 164           | 19,5%          | 297             | 26,6%            | 28,0% | 48,1%                |
+| UKOIL  | 30 min   | 221           | 20,4%          | 352             | 31,3%            | 30,8% | 46,6%                |
+| UKOIL  | 1 h      | 238           | 22,7%          | 181             | 38,1%            | 30,2% | 59,7%                |
+
+Wnioski:
+
+- **Max/Min of (bars)**: 8-13 wypada najlepiej na każdym interwale i obu instrumentach, 10 to bezpieczny wybór. Domyślne 5 daje więcej sygnałów w środku ruchu.
+- **Average Spread of (bars)**: 3-5 od 5 min wzwyż. Na 1 min długość tego okna nie ma znaczenia.
+- **Average Density of (bars)**: 20-50. Dłuższa średnia daje więcej sygnałów przy podobnej trafności. Na 1 h dla UKOIL lepsze było 20 (trafność 40,7%, wyścig 58,4%, 231 sygnałów).
+- Zestaw 10 / 3 / 30 ma trafność wyższą niż 5 / 5 / 5 w 8 z 10 przypadków i zwykle daje 2-3 razy więcej sygnałów.
+- Przewaga nad bazą jest mała: zwykle 2-9 punktów procentowych, a na UKOIL 1 min i 15 min jej nie ma. Sama gęstość dokłada niewiele do informacji "to jest nowe ekstremum z 10 świec".
+- Wyraźny wynik w obu miarach dały tylko UKOIL 1 h, UKOIL 5 min i NQ1! 15 min. Wyścig 1 ATR przekroczył 50% w 4 z 10 przypadków.
+- Interwał 1 min opiera się na 3 tygodniach danych i jest najmniej wiarygodny.
+
+Markery traktuj jako wskazanie miejsca wartego uwagi, nie jako samodzielny sygnał wejścia. Wyniki dotyczą dwóch instrumentów i jednego okresu, na innych rynkach mogą wyjść inaczej.
+
+---
+
 ## ⚠️ Dlaczego markery różnią się od xStation
 
 Nawet przy identycznych wartościach parametrów markery **nie pokryją się 1:1** z tymi z xStation. To oczekiwane, nie błąd:

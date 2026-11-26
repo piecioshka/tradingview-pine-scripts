@@ -104,6 +104,46 @@ The script does exactly what this note describes.
 
 ---
 
+## 🔬 Which window lengths work best
+
+Study from 2026-11-26: a grid of 768 combinations of the three lengths (_Max/Min of_ 2-50, _Average Spread of_ 3-50, _Average Density of_ 3-50) recomputed independently (Node.js, same formulas) on 20,000 bars per timeframe for CME_MINI:NQ1! and TVC:UKOIL. All other parameters at defaults (Spread Factor 1.4, Density Factor 2, Bar close 0).
+
+How it was measured:
+
+- **Hit rate** - share of signals that landed on an actual swing low or high (the extreme of 10 bars on each side, with a one-bar tolerance).
+- **Baseline** - the same hit rate for every bar that sets a new extreme of _Max/Min of_ bars, with no density or spread condition. It shows how much density itself adds.
+- **1 ATR race** - how often price moved 1 ATR(14) in the signal direction before moving 1 ATR against it (30-bar horizon). 50% is a coin flip.
+- Parameters were picked on the first 60% of the data; the numbers below come from the last 40%.
+
+Result for a single set, **Max/Min 10, Average Spread 3, Average Density 30**, against the default 5 / 5 / 5:
+
+| Symbol | Timeframe | Signals 5/5/5 | Hit rate 5/5/5 | Signals 10/3/30 | Hit rate 10/3/30 | Baseline | 1 ATR race 10/3/30 |
+| ------ | --------- | ------------- | -------------- | --------------- | ---------------- | -------- | ------------------ |
+| NQ1!   | 1 min     | 150           | 27.3%          | 157             | 29.9%            | 27.4%    | 52.9%              |
+| NQ1!   | 5 min     | 85            | 32.9%          | 164             | 30.5%            | 27.3%    | 50.0%              |
+| NQ1!   | 15 min    | 91            | 36.3%          | 301             | 35.5%            | 26.2%    | 52.8%              |
+| NQ1!   | 30 min    | 150           | 26.7%          | 471             | 29.7%            | 26.2%    | 47.0%              |
+| NQ1!   | 1 h       | 194           | 29.4%          | 396             | 32.6%            | 27.5%    | 45.2%              |
+| UKOIL  | 1 min     | 146           | 25.3%          | 143             | 30.1%            | 31.7%    | 49.0%              |
+| UKOIL  | 5 min     | 123           | 27.6%          | 155             | 33.5%            | 30.0%    | 55.2%              |
+| UKOIL  | 15 min    | 164           | 19.5%          | 297             | 26.6%            | 28.0%    | 48.1%              |
+| UKOIL  | 30 min    | 221           | 20.4%          | 352             | 31.3%            | 30.8%    | 46.6%              |
+| UKOIL  | 1 h       | 238           | 22.7%          | 181             | 38.1%            | 30.2%    | 59.7%              |
+
+Takeaways:
+
+- **Max/Min of (bars)**: 8-13 comes out best on every timeframe and both instruments; 10 is the safe pick. The default 5 produces more signals in the middle of a move.
+- **Average Spread of (bars)**: 3-5 from 5 min up. On 1 min the length of this window does not matter.
+- **Average Density of (bars)**: 20-50. A longer average gives more signals at a similar hit rate. On 1 h for UKOIL, 20 did better (hit rate 40.7%, race 58.4%, 231 signals).
+- The 10 / 3 / 30 set has a higher hit rate than 5 / 5 / 5 in 8 of 10 cases and usually gives 2-3 times more signals.
+- The edge over the baseline is small: usually 2-9 percentage points, and none on UKOIL 1 min and 15 min. Density itself adds little to the information "this is a new 10-bar extreme".
+- Only UKOIL 1 h, UKOIL 5 min, and NQ1! 15 min were clearly positive on both measures. The 1 ATR race went above 50% in 4 of 10 cases.
+- The 1 min timeframe rests on 3 weeks of data and is the least reliable.
+
+Treat the markers as a pointer to a spot worth attention, not as a standalone entry signal. The results cover two instruments and one period; other markets may behave differently.
+
+---
+
 ## ⚠️ Why markers differ from xStation
 
 Even with identical parameter values, markers **will not land 1:1** on xStation's. This is expected, not a bug:
