@@ -108,41 +108,74 @@ The script does exactly what this note describes.
 
 ## 🔬 Which window lengths work best
 
-Study from 2026-11-26: a grid of 768 combinations of the three lengths (_Max/Min of_ 2-50, _Average Spread of_ 3-50, _Average Density of_ 3-50) recomputed independently (Node.js, same formulas) on 20,000 bars per timeframe for CME_MINI:NQ1! and TVC:UKOIL. All other parameters at defaults (Spread Factor 1.4, Density Factor 2, Bar close 0).
+Study from 2026-11-26, recomputed independently (Node.js, same formulas) on bars from TradingView, up to 20,000 bars per timeframe. All other parameters at defaults (Spread Factor 1.4, Density Factor 2, Bar close 0).
+
+1. A grid of 768 combinations of the three lengths (_Max/Min of_ 2-50, _Average Spread of_ 3-50, _Average Density of_ 3-50) on CME_MINI:NQ1! and TVC:UKOIL pointed to the set **Max/Min 10, Average Spread 3, Average Density 30**. It is the default of the script since 2026-11-26 (before that 5 / 5 / 5 as in xStation).
+2. That single set was then checked unchanged on 13 instruments and 5 timeframes.
 
 How it was measured:
 
 - **Hit rate** - share of signals that landed on an actual swing low or high (the extreme of 10 bars on each side, with a one-bar tolerance).
-- **Baseline** - the same hit rate for every bar that sets a new extreme of _Max/Min of_ bars, with no density or spread condition. It shows how much density itself adds.
+- **Baseline** - the same hit rate for every bar that sets a new 10-bar extreme, with no density or spread condition. It shows how much density itself adds.
 - **1 ATR race** - how often price moved 1 ATR(14) in the signal direction before moving 1 ATR against it (30-bar horizon). 50% is a coin flip.
-- Parameters were picked on the first 60% of the data; the numbers below come from the last 40%.
+- The numbers come from the last 40% of the data of each timeframe; the first 60% was used to pick the parameters.
 
-Result for a single set, **Max/Min 10, Average Spread 3, Average Density 30**, against the xStation default 5 / 5 / 5. This set is the default of the script since 2026-11-26:
+Hit rate of the 10 / 3 / 30 set in percent, baseline in parentheses:
 
-| Symbol | Timeframe | Signals 5/5/5 | Hit rate 5/5/5 | Signals 10/3/30 | Hit rate 10/3/30 | Baseline | 1 ATR race 10/3/30 |
-| ------ | --------- | ------------- | -------------- | --------------- | ---------------- | -------- | ------------------ |
-| NQ1!   | 1 min     | 150           | 27.3%          | 157             | 29.9%            | 27.4%    | 52.9%              |
-| NQ1!   | 5 min     | 85            | 32.9%          | 164             | 30.5%            | 27.3%    | 50.0%              |
-| NQ1!   | 15 min    | 91            | 36.3%          | 301             | 35.5%            | 26.2%    | 52.8%              |
-| NQ1!   | 30 min    | 150           | 26.7%          | 471             | 29.7%            | 26.2%    | 47.0%              |
-| NQ1!   | 1 h       | 194           | 29.4%          | 396             | 32.6%            | 27.5%    | 45.2%              |
-| UKOIL  | 1 min     | 146           | 25.3%          | 143             | 30.1%            | 31.7%    | 49.0%              |
-| UKOIL  | 5 min     | 123           | 27.6%          | 155             | 33.5%            | 30.0%    | 55.2%              |
-| UKOIL  | 15 min    | 164           | 19.5%          | 297             | 26.6%            | 28.0%    | 48.1%              |
-| UKOIL  | 30 min    | 221           | 20.4%          | 352             | 31.3%            | 30.8%    | 46.6%              |
-| UKOIL  | 1 h       | 238           | 22.7%          | 181             | 38.1%            | 30.2%    | 59.7%              |
+| Symbol  | 1 min       | 5 min       | 15 min      | 30 min         | 1 h            |
+| ------- | ----------- | ----------- | ----------- | -------------- | -------------- |
+| NQ1!    | 29.9 (27.4) | 30.5 (27.3) | 35.5 (26.2) | 29.7 (26.2)    | 32.6 (27.5)    |
+| ES1!    | 35.1 (29.6) | 30.2 (28.9) | 28.2 (27.9) | 31.1 (27.2)    | 37.9 (28.8)    |
+| NK2251! | 32.4 (30.8) | 28.1 (30.0) | 29.0 (29.4) | 25.2 (30.0)    | 26.5 (29.5)    |
+| UKOIL   | 30.1 (31.7) | 33.5 (30.0) | 26.6 (28.0) | 31.3 (30.8)    | 38.1 (30.2)    |
+| NG1!    | 27.8 (33.9) | 34.5 (33.8) | 26.3 (30.0) | 32.8 (29.1)    | 37.2 (29.9)    |
+| GC1!    | 29.2 (29.4) | 35.5 (29.9) | 31.2 (28.7) | 37.1 (30.2)    | 29.5 (28.1)    |
+| SI1!    | 27.5 (29.7) | 40.1 (33.0) | 31.7 (30.2) | 41.8 (31.1)    | 31.3 (28.8)    |
+| USDPLN  | 30.7 (27.6) | 23.1 (28.4) | 26.3 (27.8) | 22.5 (28.1)    | 36.6 (29.6)    |
+| EURUSD  | 23.5 (31.0) | 29.0 (29.2) | 34.6 (28.5) | 39.5 (28.5) \* | 57.6 (30.5) \* |
+| NVDA    | 28.2 (28.3) | 36.6 (30.1) | 38.2 (32.2) | 45.3 (35.3)    | 22.7 (28.2)    |
+| SNDK    | 30.5 (27.2) | 25.8 (30.0) | 36.9 (32.0) | 12.5 (37.0) \* | 0.0 (27.6) \*  |
+| INTC    | 24.0 (26.9) | 27.7 (29.7) | 50.0 (31.4) | 41.8 (36.1)    | 31.4 (28.5)    |
+| BTCUSDT | 35.0 (35.5) | 30.8 (34.2) | 28.8 (34.0) | 26.8 (34.2)    | 30.6 (34.6)    |
+
+1 ATR race, percent of wins:
+
+| Symbol  | 1 min | 5 min | 15 min | 30 min  | 1 h     |
+| ------- | ----- | ----- | ------ | ------- | ------- |
+| NQ1!    | 52.9  | 50.0  | 52.8   | 47.0    | 45.2    |
+| ES1!    | 61.5  | 40.1  | 47.9   | 48.7    | 47.2    |
+| NK2251! | 53.8  | 50.7  | 46.6   | 43.3    | 47.7    |
+| UKOIL   | 49.0  | 55.2  | 48.1   | 46.6    | 59.7    |
+| NG1!    | 48.7  | 54.0  | 50.3   | 47.7    | 48.7    |
+| GC1!    | 52.6  | 58.4  | 46.7   | 52.6    | 43.8    |
+| SI1!    | 54.0  | 53.0  | 50.2   | 54.4    | 49.1    |
+| USDPLN  | 58.4  | 41.0  | 47.3   | 50.0    | 49.3    |
+| EURUSD  | 48.1  | 53.2  | 55.8   | 52.6 \* | 57.6 \* |
+| NVDA    | 48.7  | 51.5  | 56.2   | 51.6    | 42.7    |
+| SNDK    | 57.7  | 44.6  | 36.9   | 16.7 \* | 16.7 \* |
+| INTC    | 47.5  | 47.6  | 58.7   | 56.6    | 50.4    |
+| BTCUSDT | 52.2  | 51.7  | 43.2   | 50.0    | 52.0    |
+
+\* fewer than 50 signals, not reliable.
 
 Takeaways:
 
-- **Max/Min of (bars)**: 8-13 comes out best on every timeframe and both instruments; 10 is the safe pick. The xStation default of 5 produces more signals in the middle of a move.
-- **Average Spread of (bars)**: 3-5 from 5 min up. On 1 min the length of this window does not matter.
-- **Average Density of (bars)**: 20-50. A longer average gives more signals at a similar hit rate. On 1 h for UKOIL, 20 did better (hit rate 40.7%, race 58.4%, 231 signals).
-- The 10 / 3 / 30 set has a higher hit rate than 5 / 5 / 5 in 8 of 10 cases and usually gives 2-3 times more signals.
-- The edge over the baseline is small: usually 2-9 percentage points, and none on UKOIL 1 min and 15 min. Density itself adds little to the information "this is a new 10-bar extreme".
-- Only UKOIL 1 h, UKOIL 5 min, and NQ1! 15 min were clearly positive on both measures. The 1 ATR race went above 50% in 4 of 10 cases.
-- The 1 min timeframe rests on 3 weeks of data and is the least reliable.
+- **Max/Min of (bars)**: 8-13 comes out best on almost every instrument and timeframe; 10 is the safe pick. A value of 5 produces more signals in the middle of a move.
+- **Average Spread of (bars)** and **Average Density of (bars)**: a short spread window (3-5) and a long density window (20-50) won most often, but these two are less stable across markets than Max/Min.
+- The 10 / 3 / 30 set has a higher hit rate than the former 5 / 5 / 5 in 61 of 65 cases.
+- The edge over the baseline is small and not universal: hit rate above the baseline in 38 of 65 cases, 1 ATR race above 50% in 31 of 65, both at once in 23 of 65. Density itself adds little to the information "this is a new 10-bar extreme".
+- Best: silver (SI1!) and gold (GC1!) on 5 min and 30 min, NVDA on 5-30 min, INTC on 15-30 min, NQ1! on 15 min, UKOIL on 5 min and 1 h, EURUSD from 15 min up (on few signals).
+- Weakest: BTCUSDT (hit rate below the baseline on every timeframe), NK2251!, USDPLN, and SNDK.
+- No timeframe is consistently good. A hit-rate edge over the baseline shows up more often on 30 min and 1 h (9 of 13 instruments), while the 1 ATR race is above 50% more often on 1 min and 5 min (8 of 13).
+- Outside the table, cocoa (ICEUS:CC1!) and lean hogs (CME:HE1!) were checked too: hit rate at or below the baseline.
 
-Treat the markers as a pointer to a spot worth attention, not as a standalone entry signal. The results cover two instruments and one period; other markets may behave differently.
+Caveats:
+
+- OANDA:USDPLN and OANDA:EURUSD carry tick volume, not exchange volume.
+- The 1 min timeframe is 2-10 weeks of data, and SNDK has history only since 2025-02.
+- One period and one parameter set; other markets and other times may behave differently.
+
+Treat the markers as a pointer to a spot worth attention, not as a standalone entry signal.
 
 ---
 
