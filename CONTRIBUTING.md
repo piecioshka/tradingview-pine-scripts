@@ -25,7 +25,7 @@ Each indicator folder holds files named after the folder:
 1. Create the folder under the right category in `indicators/` or `indicators-premium/`.
 2. Start the `.pine` file with the header used by the other scripts: the Mozilla Public License 2.0 notice, the author line and links to the English and Polish docs on GitHub.
 3. Write `<indicator>.md` and `<indicator>.pl.md`. Each doc links to the `.pine` file and to the other language version.
-4. Add a screenshot `<indicator>.png`.
+4. Add a screenshot `<indicator>.png`. The agent skill in `.claude/skills/tradingview-screenshot/` captures it from the TradingView desktop app.
 5. Add the indicator to the README: an entry in the table of contents and a section in its category, both kept in alphabetical order. Premium indicators go under "Premium" with a note that they need `request.footprint()`.
 
 ## Publishing on TradingView
