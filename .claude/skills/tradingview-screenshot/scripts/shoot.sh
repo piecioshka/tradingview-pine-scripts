@@ -20,6 +20,8 @@
 #   TV_TOAST_MATCH  regex for the fullscreen toast text
 #   TV_IND_MATCH    regex for the "Indicators" toolbar button (used to detect fullscreen)
 #   TV_APP_NAME     desktop app name for window activation (default: TradingView)
+#   TV_UNTITLED_MATCH regex for the title of a new, never-saved script in the Pine Editor
+#                   (default: ^Untitled script$). Any other title aborts the run.
 set -uo pipefail
 
 # --- locate the tv CLI (works whether this skill lives inside tradingview-mcp or elsewhere,
@@ -45,6 +47,7 @@ TV_ADD_LABELS="${TV_ADD_LABELS:-Add to chart|Update on chart}"
 TV_TOAST_MATCH="${TV_TOAST_MATCH:-Panels hidden|hidden. Press}"
 TV_IND_MATCH="${TV_IND_MATCH:-Indicators}"
 TV_APP_NAME="${TV_APP_NAME:-TradingView}"
+TV_UNTITLED_MATCH="${TV_UNTITLED_MATCH:-^Untitled script$}"
 
 OUT=""; SYMBOL=""; DEF_TF="D"; MIRROR=0; FILES=()
 while [ $# -gt 0 ]; do
@@ -164,6 +167,26 @@ wait_loaded() {
   sleep 1.5
 }
 
+# Title of the script open in the Pine Editor: start at the "Pine Editor" panel header and walk up
+# to the closest ancestor that holds a visible <h2> - that <h2> is the script title.
+editor_title() {
+  tv ui eval "(function(){var h=Array.from(document.querySelectorAll('*')).find(function(e){return e.children.length===0&&e.offsetParent!==null&&(e.textContent||'').trim()==='Pine Editor'});for(var p=h;p&&p!==document.body;p=p.parentElement){var t=Array.from(p.querySelectorAll('h2')).find(function(x){return x.offsetParent!==null});if(t)return t.textContent.trim()}return ''})()" 2>/dev/null | jqr '.result // ""'
+}
+
+# Guard: `tv pine set` writes into whatever script is open. If that is a SAVED script, the source
+# replaces its content and the "Save before adding?" confirmation in add_to_chart would store the
+# test indicator as a new version of that script. Only ever write into a new, never-saved script.
+require_untitled_script() {
+  tv ui panel pine-editor open >/dev/null 2>&1; sleep 0.5
+  local title; title="$(editor_title)"
+  if ! printf '%s' "$title" | grep -qE "$TV_UNTITLED_MATCH"; then
+    echo "ERROR: the Pine Editor has \"${title:-<no title found>}\" open, not a new script."
+    echo "  Writing into it would overwrite a saved script. In the editor, open the menu under the"
+    echo "  title, choose Create new > Indicator (answer \"Don't save\" if asked), then run again."
+    exit 3
+  fi
+}
+
 # The SIDE-docked Pine editor ignores `ui panel pine-editor close`; click the X in its header.
 close_pine_editor() {
   tv ui panel pine-editor close >/dev/null 2>&1
@@ -202,7 +225,7 @@ shoot_one() {
   tv timeframe "$tf" >/dev/null 2>&1
   [ "$tf" = "D" ] && set_year_view      # 1 year of history on daily (consistent framing) - done before the rest
   clear_studies
-  tv ui panel pine-editor open >/dev/null 2>&1; sleep 0.5
+  require_untitled_script
 
   local setok; setok=$(tv pine set --file "$file" | jqr '.success // false')
   [ "$setok" != "true" ] && { tv ui panel pine-editor open >/dev/null 2>&1; sleep 0.7; setok=$(tv pine set --file "$file" | jqr '.success // false'); }
@@ -250,6 +273,7 @@ shoot_one() {
 if ! tv status 2>/dev/null | jq -e '.cdp_connected==true and .api_available==true' >/dev/null; then
   echo "ERROR: TradingView CDP not ready. Open the app/chart and check: node $CLI status"; exit 1
 fi
+require_untitled_script   # fail before touching the chart
 [ -n "$SYMBOL" ] && { tv symbol "$SYMBOL" >/dev/null 2>&1; sleep 1; }
 
 for spec in "${FILES[@]}"; do

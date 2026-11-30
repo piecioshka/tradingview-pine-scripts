@@ -56,6 +56,17 @@ node "$TV" status   # expect cdp_connected:true, api_available:true
 
 If it fails, the desktop app isn't open on a chart with CDP enabled (`node "$TV" launch`).
 
+Two more conditions, both on the user's side:
+
+- **A scratch chart layout.** Each shot removes every study from the chart, so never run on a
+  layout the user cares about.
+- **A new, never-saved script in the Pine Editor** (title "Untitled script"). The source is written
+  into whatever script is open, so a saved script would be overwritten. `shoot.sh` checks the title
+  before the first change and before every file, and exits with code 3 otherwise. Do not use
+  `tv pine new` to fix this: it can report success while writing its template into the open saved
+  script. Use the menu under the editor title: Create new > Indicator, and answer "Don't save" if
+  TradingView asks.
+
 ## The loop, step by step (if doing it by hand)
 
 For each file: set timeframe (+ 1-year view on daily) → clear old studies → load source → add to chart → fullscreen → capture.
