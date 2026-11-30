@@ -14,10 +14,10 @@
 #   --tf <TF>        default timeframe (TradingView resolution: 1,5,15,60,240,D,W,M). Default: D
 #   --mirror         put each PNG under <out>/<source-parent-dir>/ instead of flat in <out>
 #
-# Localization: TradingView's UI may be in any language. We match the chart-add button and the
-# "panels hidden" toast across locales. Override/extend via env if your locale differs:
-#   TV_ADD_LABELS   '|'-separated button substrings (default English + Polish)
-#   TV_TOAST_MATCH  regex for the fullscreen toast text  (default English + Polish)
+# Localization: the defaults match the English TradingView UI. For another UI language, set
+# these env vars to the translated labels:
+#   TV_ADD_LABELS   '|'-separated button substrings (default: Add to chart|Update on chart)
+#   TV_TOAST_MATCH  regex for the fullscreen toast text
 #   TV_IND_MATCH    regex for the "Indicators" toolbar button (used to detect fullscreen)
 #   TV_APP_NAME     desktop app name for window activation (default: TradingView)
 set -uo pipefail
@@ -40,10 +40,10 @@ CLI="$(cd "$(dirname "$CLI")" && pwd)/$(basename "$CLI")"   # absolutize
 tv() { node "$CLI" "$@"; }
 
 # CDP captures the desktop app's compositor surface - if the window is occluded the frame is STALE.
-# Match buttons/toasts across locales so the flow works on non-English TradingView.
-TV_ADD_LABELS="${TV_ADD_LABELS:-Add to chart|Update on chart|Dodaj do wykresu|Aktualizuj na wykresie}"
-TV_TOAST_MATCH="${TV_TOAST_MATCH:-Panels hidden|Panele ukryte|hidden. Press|Naciśnij ESC}"
-TV_IND_MATCH="${TV_IND_MATCH:-Indicators|Wskaźniki}"
+# Button and toast labels default to the English UI (see Localization above).
+TV_ADD_LABELS="${TV_ADD_LABELS:-Add to chart|Update on chart}"
+TV_TOAST_MATCH="${TV_TOAST_MATCH:-Panels hidden|hidden. Press}"
+TV_IND_MATCH="${TV_IND_MATCH:-Indicators}"
 TV_APP_NAME="${TV_APP_NAME:-TradingView}"
 
 OUT=""; SYMBOL=""; DEF_TF="D"; MIRROR=0; FILES=()
@@ -91,7 +91,7 @@ set_year_view() {
 }
 
 # Click the chart's add/update button by label. tv pine compile (smartCompile) only matches
-# English labels, so on a localized UI it silently fails - we click directly instead.
+# button text and silently fails when the match misses - we click directly instead.
 # Do NOT require visibility (offsetParent): in a narrow window the editor's button can be
 # clipped out of the visible box yet still clickable. scrollIntoView + click handles that.
 add_to_chart() {
@@ -104,7 +104,7 @@ add_to_chart() {
   # adds silently). Confirm it - the editor holds the source we just wrote.
   sleep 1.5
   local dlg
-  dlg=$(tv ui eval "var z=Array.from(document.querySelectorAll('button')).find(function(x){return x.offsetParent!==null&&/^(Zapisz|Save)$/.test((x.textContent||'').trim())});if(z){z.click();'saved'}else{'nodialog'}" 2>/dev/null | jqr '.result // "ERR"')
+  dlg=$(tv ui eval "var z=Array.from(document.querySelectorAll('button')).find(function(x){return x.offsetParent!==null&&/^Save$/.test((x.textContent||'').trim())});if(z){z.click();'saved'}else{'nodialog'}" 2>/dev/null | jqr '.result // "ERR"')
   echo "$res+$dlg"
 }
 
@@ -147,7 +147,7 @@ footprint_data_ready() {
   local v t
   v=$(tv values 2>/dev/null | jq -r '[.studies[].values.Delta // ""] | map(select(. != "")) | length' 2>/dev/null)
   { [ -n "$v" ] && [ "$v" -gt 0 ]; } 2>/dev/null && return 0
-  t=$(tv data tables 2>/dev/null | jq -r '[.studies[].tables[].rows[] | select(test("Kupno|Sprzeda|Delta|POC|CVD")) | select(test("-")|not)] | length' 2>/dev/null)
+  t=$(tv data tables 2>/dev/null | jq -r '[.studies[].tables[].rows[] | select(test("Buy|Sell|Delta|POC|CVD")) | select(test("-")|not)] | length' 2>/dev/null)
   { [ -n "$t" ] && [ "$t" -gt 0 ]; } 2>/dev/null && return 0
   return 1
 }
@@ -167,11 +167,11 @@ wait_loaded() {
 # The SIDE-docked Pine editor ignores `ui panel pine-editor close`; click the X in its header.
 close_pine_editor() {
   tv ui panel pine-editor close >/dev/null 2>&1
-  tv ui eval "(function(){var L=['Edytor Pine','Pine Editor'];var h=Array.from(document.querySelectorAll('*')).find(function(e){return L.indexOf((e.textContent||'').trim())>=0});if(!h)return 'no-editor';var box=h.parentElement;for(var i=0;i<5&&box;i++){var b=Array.from(box.querySelectorAll('button')).reverse().find(function(x){var r=x.getBoundingClientRect();return x.offsetParent!==null&&r.top<70&&r.width>0&&r.width<44});if(b){b.click();return 'closed'}box=box.parentElement}return 'no-x'})()" >/dev/null 2>&1
+  tv ui eval "(function(){var L=['Pine Editor'];var h=Array.from(document.querySelectorAll('*')).find(function(e){return L.indexOf((e.textContent||'').trim())>=0});if(!h)return 'no-editor';var box=h.parentElement;for(var i=0;i<5&&box;i++){var b=Array.from(box.querySelectorAll('button')).reverse().find(function(x){var r=x.getBoundingClientRect();return x.offsetParent!==null&&r.top<70&&r.width>0&&r.width<44});if(b){b.click();return 'closed'}box=box.parentElement}return 'no-x'})()" >/dev/null 2>&1
   sleep 0.6
 }
 
-# Click a button by exact aria-label/title text (e.g. the tester's "Maksymalizuj panel"/"Maximize panel").
+# Click a button by exact aria-label/title text (e.g. the tester's "Maximize panel").
 click_label() {
   tv ui eval "var t='$1';var b=Array.from(document.querySelectorAll('button,[role=button]')).find(function(x){return (x.getAttribute('aria-label')||x.getAttribute('title')||'')===t});if(b){b.click();'ok'}else{'NF'}" >/dev/null 2>&1
 }
@@ -220,11 +220,11 @@ shoot_one() {
     exit_fs
     # 2) tester - maximized
     tv ui panel strategy-tester open >/dev/null 2>&1; sleep 0.8
-    click_label "Maksymalizuj panel"; click_label "Maximize panel"; sleep 1.2
+    click_label "Maximize panel"; sleep 1.2
     tv ui keyboard Escape >/dev/null 2>&1
     activate_tv; sleep 0.6
     tv screenshot -r full -o "${name}__tester" >/dev/null 2>&1
-    click_label "Minimalizuj panel"; click_label "Przywróć panel"; click_label "Restore panel"   # un-maximize
+    click_label "Minimize panel"; click_label "Restore panel"   # un-maximize
     # 3) combine -> dest (chart on top, tester below)
     if combine_strategy "$MCP_SHOTS/${name}__chart.png" "$MCP_SHOTS/${name}__tester.png" "$dest/$name.png"; then
       echo "  -> $dest/$name.png (strategy: chart + maximized tester, combined)"

@@ -1,6 +1,6 @@
 ---
 name: tradingview-screenshot
-description: Capture clean, consistent screenshots of Pine Script indicators/strategies on a TradingView chart via the `tv` CLI (CDP). Use whenever the user wants to screenshot, capture, or render images of Pine scripts on TradingView - e.g. populating a README with indicator previews, batch-capturing many .pine files, or grabbing a chart image after editing an indicator. Handles localized (non-English) UI, hides editor/toolbars via fullscreen, and works around stale-frame capture from the desktop app.
+description: Capture clean, consistent screenshots of Pine Script indicators/strategies on a TradingView chart via the `tv` CLI (CDP). Use whenever the user wants to screenshot, capture, or render images of Pine scripts on TradingView - e.g. populating a README with indicator previews, batch-capturing many .pine files, or grabbing a chart image after editing an indicator. Expects the English TradingView UI (other languages via env overrides), hides editor/toolbars via fullscreen, and works around stale-frame capture from the desktop app.
 ---
 
 # Pine Script Screenshots
@@ -76,19 +76,22 @@ tv state | jq -c '[.studies[].name]'
 
 ## Gotchas (these are the whole point of the skill)
 
-### Localized UI - don't trust `pine compile`
+### UI language - don't trust `pine compile`
 
-`tv pine compile` (smartCompile) clicks the add-to-chart button by matching **English** text
-("Add to chart"). On a non-English TradingView (e.g. Polish "Dodaj do wykresu") it finds nothing,
-falls back to a keyboard shortcut, and the study silently never appears - yet returns success.
-Click the localized button directly and confirm via `tv state` that a study was added. Match on
+Set the TradingView desktop app to **English**: every label the skill clicks ("Add to chart",
+"Save", "Pine Editor", "Maximize panel") is matched in English. For another UI language, pass the
+translated labels through `TV_ADD_LABELS`, `TV_TOAST_MATCH` and `TV_IND_MATCH` (see `shoot.sh`).
+
+`tv pine compile` (smartCompile) clicks the add-to-chart button by matching its text. When the
+match fails it falls back to a keyboard shortcut, and the study silently never appears - yet
+returns success. Click the button directly and confirm via `tv state` that a study was added. Match on
 `aria-label`/`title` too, not just `textContent`: when the Pine editor is docked to the **side**
 (not the bottom), "Add to chart" renders as an **icon-only** button (empty text, label only) - a
 text-only search returns `NOTFOUND` even though the button is right there. A page reload does NOT
 fix this; the icon match does.
 
 ```bash
-tv ui eval 'var L=["Add to chart","Update on chart","Dodaj do wykresu","Aktualizuj na wykresie"];var b=Array.from(document.querySelectorAll("button,[role=button]")).find(function(x){var t=(x.textContent||"")+" "+(x.getAttribute("aria-label")||"")+" "+(x.getAttribute("title")||"");return x.offsetParent!==null && L.some(function(s){return t.indexOf(s)>=0})});if(b){b.click();"clicked"}else{"NOTFOUND"}'
+tv ui eval 'var L=["Add to chart","Update on chart"];var b=Array.from(document.querySelectorAll("button,[role=button]")).find(function(x){var t=(x.textContent||"")+" "+(x.getAttribute("aria-label")||"")+" "+(x.getAttribute("title")||"");return x.offsetParent!==null && L.some(function(s){return t.indexOf(s)>=0})});if(b){b.click();"clicked"}else{"NOTFOUND"}'
 ```
 
 ### Fullscreen for a clean frame - and don't close the editor
@@ -103,7 +106,7 @@ fullscreen is a CSS mode, so `document.fullscreenElement` is always false and us
 
 A "Panels hidden - press ESC" toast appears on entering fullscreen and lingers over the chart
 (often over an oscillator's pane). You can't press ESC (that exits fullscreen), so hide the toast's
-DOM node right before capturing. `shoot.sh`'s `hide_toast` does this across locales.
+DOM node right before capturing. `shoot.sh`'s `hide_toast` does this (label set by `TV_TOAST_MATCH`).
 
 ### Stale frames - activate the window before capturing
 
@@ -134,13 +137,13 @@ win-rate, profit factor) - that's the point of the shot. Two catches: **fullscre
 parts separately and stack them - `shoot.sh`'s `is_strategy` branch does this:
 
 1. **Close the Pine editor** so the maximized tester fills the window. The **side-docked** editor
-   ignores `ui panel pine-editor close` - click the **X in its "Edytor Pine" header** (`close_pine_editor`).
+   ignores `ui panel pine-editor close` - click the **X in its "Pine Editor" header** (`close_pine_editor`).
    Strategy already on the chart ⇒ no "save script?" dialog.
 2. **Chart part:** fullscreen + `hide_toast` + `tv screenshot` → a clean, chrome-free chart.
 3. **Tester part:** exit fullscreen, `tv ui panel strategy-tester open`, then click the tester's
-   **"Maksymalizuj panel"** / "Maximize panel" button (`click_label`) so it fills the window with the
+   **"Maximize panel"** button (`click_label`) so it fills the window with the
    full report (stats + whole equity curve + return-detail tabs); screenshot. Restore afterwards with
-   "Minimalizuj panel"/"Przywróć panel".
+   "Minimize panel"/"Restore panel".
 4. **Combine** (`combine_strategy`, needs ImageMagick): crop the chart's bottom range-bar and the
    tester's left/right/top chrome, resize both to a common width, `-append` vertically → a tall
    portrait chart-over-tester image, like TradingView's own strategy snapshot.
