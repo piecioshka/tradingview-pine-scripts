@@ -17,6 +17,7 @@
     - [Envelopes](#envelopes)
     - [GMMA](#gmma)
     - [Golden / Death Cross](#golden--death-cross)
+    - [Implied Volatility Rank (IVR)](#implied-volatility-rank-ivr)
     - [Last Time at Price](#last-time-at-price)
     - [Session Open Line](#session-open-line) - 🚀 [published on TradingView](https://pl.tradingview.com/script/YECX6MR7/)
     - [Time Window Highlight](#time-window-highlight)
@@ -100,6 +101,12 @@ Guppy Multiple Moving Average - two EMA groups: short-term (speculators) and lon
 Golden Cross and Death Cross - crossings of a fast and a slow average (classically SMA 50 vs SMA 200). Each cross gets a vertical dashed line, a GOLDEN CROSS / DEATH CROSS label, and a marker with a configurable shape and size, plus built-in alerts.
 
 ![Golden / Death Cross](indicators/overlays/golden-death-cross/golden-death-cross.png)
+
+#### [Implied Volatility Rank (IVR)](indicators/overlays/implied-volatility-rank/implied-volatility-rank.pine)
+
+> 📖 Full documentation: [Implied Volatility Rank (IVR)](indicators/overlays/implied-volatility-rank/implied-volatility-rank.md) · [po polsku](indicators/overlays/implied-volatility-rank/implied-volatility-rank.pl.md)
+
+Implied volatility drawn on the price chart, without a separate pane. IV comes from the volatility index that matches the symbol (VIX, VXN, RVX, VXD, OVX, GVZ, VXSLV, VXEEM, VDAX, DVOL) or from historical volatility as a fallback. Expected move bands (±1σ / ±2σ / ±3σ) per day, week, month or quarter that do not repaint, a forward projection cone for 1 day, 1 week and 1 month, a background tinted by the IV Rank regime, markers for IVR zone changes, IV spikes and crushes and closes beyond the bands, a table with IV Rank, IV Percentile, HV, the volatility risk premium, expected moves and band hit statistics, plus built-in alerts.
 
 #### [Last Time at Price](indicators/overlays/last-time-at-price/last-time-at-price.pine)
 

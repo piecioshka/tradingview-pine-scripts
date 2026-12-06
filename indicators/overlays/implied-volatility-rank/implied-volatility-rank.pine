@@ -1,0 +1,396 @@
+// This Pine Script® code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// © Piotr Kowalski "piecioshka"
+// Docs (EN): https://github.com/piecioshka/tradingview-pine-scripts/blob/main/indicators/overlays/implied-volatility-rank/implied-volatility-rank.md
+// Docs (PL): https://github.com/piecioshka/tradingview-pine-scripts/blob/main/indicators/overlays/implied-volatility-rank/implied-volatility-rank.pl.md
+
+// @version=6
+indicator('Implied Volatility Rank (IVR)', shorttitle = 'IVR', overlay = true, max_lines_count = 500, max_labels_count = 500, max_boxes_count = 100)
+
+// ---------- Inputs ----------
+gSrc = 'Implied volatility source'
+srcMode   = input.string('Auto', 'IV source', options = ['Auto', 'Custom symbol', 'Historical volatility'], group = gSrc, tooltip = 'Auto - picks the volatility index that matches the chart symbol: S&P 500 -> CBOE:VIX, Nasdaq 100 -> CBOE:VXN, Russell 2000 -> CBOE:RVX, Dow -> CBOE:VXD, crude oil (WTI and Brent) -> CBOE:OVX, gold -> CBOE:GVZ, silver -> CBOE:VXSLV, emerging markets -> CBOE:VXEEM, DAX -> INDEX:DV1X (VDAX-NEW), Bitcoin -> Coinbase:DVOL, Ether -> Coinbase:ETHDVOL.\nCustom symbol - any implied volatility index from the field below.\nHistorical volatility - realized volatility of the chart symbol used as a stand-in for IV.')
+customSym = input.symbol('CBOE:VIX', 'Custom IV symbol', group = gSrc)
+fallback  = input.string('Historical volatility', 'When Auto finds no IV index', options = ['Historical volatility', 'CBOE:VIX'], group = gSrc)
+rankLen   = input.int(252, 'Rank lookback (days)', minval = 20, group = gSrc, tooltip = 'Daily bars used for IV Rank and IV Percentile. 252 = one year of trading days.')
+hvLen     = input.int(20, 'Historical volatility length (days)', minval = 5, group = gSrc, tooltip = 'Realized volatility of the chart symbol, annualized standard deviation of daily log returns. Compared with IV in the table (volatility risk premium).')
+hiThr     = input.float(80, 'High IVR threshold', minval = 50, maxval = 100, group = gSrc)
+loThr     = input.float(20, 'Low IVR threshold', minval = 0, maxval = 50, group = gSrc)
+
+gBand = 'Expected move bands'
+showBands  = input.bool(true, 'Show bands', group = gBand, tooltip = 'Range the options market prices in for each period: reference price ± price × IV × √(days in period / days in year). ±1σ holds about 68% of outcomes, ±2σ about 95%. IV is taken from the last completed day, so the bands do not repaint.')
+bandAnchor = input.string('Auto', 'Period', options = ['Auto', 'Day', 'Week', 'Month', 'Quarter'], group = gBand, tooltip = 'Auto - Day on intraday charts, Week on D, Month on W, Quarter on M. The period must be longer than the chart timeframe.')
+bandRef    = input.string('Previous close', 'Reference price', options = ['Previous close', 'Period open'], group = gBand)
+show2      = input.bool(true, 'Show ±2σ', group = gBand)
+show3      = input.bool(false, 'Show ±3σ', group = gBand)
+showCenter = input.bool(true, 'Show reference line', group = gBand)
+showFill   = input.bool(true, 'Fill bands', group = gBand)
+showLevels = input.bool(true, 'Price labels at the last bar', group = gBand)
+
+gProj = 'Forward projection'
+showProj  = input.bool(true, 'Show projection', group = gProj, tooltip = 'Expected move from the last price into the future, from the current IV. Drawn to the right of the last bar.')
+projStyle = input.string('Cone', 'Style', options = ['Cone', 'Boxes'], group = gProj)
+projDay   = input.bool(true, '1 day', inline = 'h', group = gProj)
+projWeek  = input.bool(true, '1 week', inline = 'h', group = gProj)
+projMonth = input.bool(false, '1 month', inline = 'h', group = gProj)
+proj2     = input.bool(true, 'Include ±2σ', group = gProj)
+
+gReg = 'Regime'
+bgMode    = input.string('Extremes only', 'Background', options = ['Off', 'Extremes only', 'Gradient'], group = gReg, tooltip = 'Extremes only - tint when IVR is above the high or below the low threshold.\nGradient - tint every bar by IVR from low (calm) to high (fear).')
+colorBars = input.bool(false, 'Color candles by IVR', group = gReg)
+
+gSig = 'Signals'
+showRegime = input.bool(true, 'IVR enters / leaves the high and low zones', group = gSig)
+showSpike  = input.bool(true, 'IV spike', inline = 'sp', group = gSig)
+spikePct   = input.float(15, '≥ +%', minval = 1, inline = 'sp', group = gSig, tooltip = 'Day-over-day IV change in percent.')
+showCrush  = input.bool(true, 'IV crush', inline = 'cr', group = gSig)
+crushPct   = input.float(15, '≤ -%', minval = 1, inline = 'cr', group = gSig)
+showBreach = input.bool(true, 'Close beyond ±1σ / ±2σ (first time in a period)', group = gSig)
+showDiv    = input.bool(false, 'Price and IV move the same way', inline = 'dv', group = gSig, tooltip = 'Marks days when price and IV both rose (rally with rising fear) or both fell (decline without fear), with IV moving at least this many percent.')
+divPct     = input.float(5, '|IV| ≥ %', minval = 0.5, inline = 'dv', group = gSig)
+
+gTab = 'Table'
+showTable = input.bool(true, 'Show table', group = gTab)
+tabPos    = input.string('Top right', 'Position', options = ['Top right', 'Top left', 'Bottom right', 'Bottom left', 'Middle right'], group = gTab)
+tabSize   = input.string('Small', 'Text size', options = ['Tiny', 'Small', 'Normal'], group = gTab)
+
+gCol = 'Colors'
+colHi  = input.color(color.rgb(239, 83, 80), 'High IV', inline = 'c1', group = gCol)
+colLo  = input.color(color.rgb(38, 166, 154), 'Low IV', inline = 'c1', group = gCol)
+col1   = input.color(color.rgb(66, 133, 244), '±1σ', inline = 'c2', group = gCol)
+col2   = input.color(color.rgb(156, 39, 176), '±2σ', inline = 'c2', group = gCol)
+col3   = input.color(color.rgb(255, 152, 0), '±3σ', inline = 'c2', group = gCol)
+colRef = input.color(color.rgb(158, 158, 158), 'Reference', inline = 'c2', group = gCol)
+mSize  = input.string('Small', 'Marker size', options = ['Tiny', 'Small', 'Normal'], group = gCol)
+
+// ---------- Symbol mapping ----------
+string rootU = str.upper(syminfo.root)
+string tickU = str.upper(syminfo.ticker)
+string baseU = str.upper(syminfo.basecurrency)
+bool isCrypto = syminfo.type == 'crypto'
+
+f_in(string list, string x) =>
+    str.contains('|' + list + '|', '|' + x + '|')
+
+f_match(string list) =>
+    f_in(list, rootU) or f_in(list, tickU) or f_in(list, baseU)
+
+f_autoSymbol() =>
+    string res = ''
+    if (isCrypto and baseU == 'BTC') or f_in('BTC|MBT|BTCUSD|BITCOIN', rootU)
+        res := 'COINBASE:DVOL'
+    else if (isCrypto and baseU == 'ETH') or f_in('ETH|MET|ETHUSD|ETHEREUM', rootU)
+        res := 'COINBASE:ETHDVOL'
+    else if f_match('SPX|SPY|ES|MES|US500|SPX500|SPX500USD|SP500|VOO|IVV|US500USD|USA500|US500.CASH')
+        res := 'CBOE:VIX'
+    else if f_match('NDX|QQQ|NQ|MNQ|US100|NAS100|NAS100USD|NDX100|USTEC|TQQQ|US100.CASH')
+        res := 'CBOE:VXN'
+    else if f_match('RUT|IWM|RTY|M2K|US2000|RUS2000|US2000.CASH')
+        res := 'CBOE:RVX'
+    else if f_match('DJI|DIA|YM|MYM|US30|DJ30|US30USD|US30.CASH')
+        res := 'CBOE:VXD'
+    else if f_match('CL|MCL|QM|BRN|BZ|UKOIL|USOIL|WTI|BRENT|USO|BNO|XTIUSD|XBRUSD|WTICOUSD|BCOUSD|OIL|OIL.WTI|CRUDE|BRENT.CASH')
+        res := 'CBOE:OVX'
+    else if f_match('GC|MGC|GOLD|GLD|IAU|XAUUSD|XAU')
+        res := 'CBOE:GVZ'
+    else if f_match('SI|SIL|SILVER|SLV|XAGUSD|XAG')
+        res := 'CBOE:VXSLV'
+    else if f_match('EEM')
+        res := 'CBOE:VXEEM'
+    else if f_match('DAX|DE40|GER40|GER30|DE30|FDAX|FDXM|DEU40|DE40.CASH')
+        res := 'INDEX:DV1X'
+    res
+
+string mapped = f_autoSymbol()
+bool autoFound = mapped != ''
+bool useHV = srcMode == 'Historical volatility' or (srcMode == 'Auto' and not autoFound and fallback == 'Historical volatility')
+string ivSym = useHV ? syminfo.tickerid : srcMode == 'Custom symbol' ? customSym : autoFound ? mapped : 'CBOE:VIX'
+string ivName = useHV ? 'HV ' + str.tostring(hvLen) + 'd of ' + syminfo.ticker + ' (no IV index)' : ivSym
+
+// ---------- Daily volatility data ----------
+float annual = isCrypto ? 365.0 : 252.0
+
+f_hv(int len, float ann) =>
+    float r = math.log(close / close[1])
+    ta.stdev(r, len) * math.sqrt(ann) * 100
+
+f_stats(bool hvMode, int len, int hLen, float ann, float hiT, float loT, int off) =>
+    float h   = f_hv(hLen, ann)
+    float v   = hvMode ? h : close
+    float hi  = ta.highest(v, len)
+    float lo  = ta.lowest(v, len)
+    float ivr = hi > lo ? (v - lo) / (hi - lo) * 100 : na
+    float ivp = ta.percentrank(v, len)
+    float chg = (v / v[1] - 1) * 100
+    float avg = ta.sma(v, len)
+    int sinceHi = ta.barssince(ivr >= hiT)
+    int sinceLo = ta.barssince(ivr <= loT)
+    [v[off], ivr[off], ivp[off], hi[off], lo[off], chg[off], avg[off], sinceHi[off], sinceLo[off]]
+
+// Confirmed values: on intraday charts the last completed day (no repaint), on D and above the bar itself.
+int cOff = timeframe.isintraday ? 1 : 0
+[ivC, ivrC, ivpC, ivHiC, ivLoC, ivChgC, ivAvgC, sHiC, sLoC] = request.security(ivSym, 'D', f_stats(useHV, rankLen, hvLen, annual, hiThr, loThr, cOff), lookahead = timeframe.isintraday ? barmerge.lookahead_on : barmerge.lookahead_off)
+// Live values for the table and the projection.
+[ivL, ivrL, ivpL, ivHiL, ivLoL, ivChgL, ivAvgL, sHiL, sLoL] = request.security(ivSym, 'D', f_stats(useHV, rankLen, hvLen, annual, hiThr, loThr, 0))
+[hvL, pChgC] = request.security(syminfo.tickerid, 'D', [f_hv(hvLen, annual), ((close / close[1] - 1) * 100)[cOff]], lookahead = timeframe.isintraday ? barmerge.lookahead_on : barmerge.lookahead_off)
+
+// ---------- Expected move bands ----------
+string autoAnchor = timeframe.isintraday ? 'D' : timeframe.isdaily ? 'W' : timeframe.isweekly ? 'M' : '3M'
+string anchorTF = bandAnchor == 'Auto' ? autoAnchor : bandAnchor == 'Day' ? 'D' : bandAnchor == 'Week' ? 'W' : bandAnchor == 'Month' ? 'M' : '3M'
+string anchorName = anchorTF == 'D' ? '1D' : anchorTF == 'W' ? '1W' : anchorTF == 'M' ? '1M' : '3M'
+bool anchorOk = timeframe.in_seconds(anchorTF) > timeframe.in_seconds()
+
+[refPrev, refOpen] = request.security(syminfo.tickerid, anchorTF, [close[1], open], lookahead = barmerge.lookahead_on)
+
+f_tradingDays(float calDays) =>
+    isCrypto ? calDays : math.max(1.0, math.round(calDays * 252.0 / 365.0))
+
+float nDays = f_tradingDays(timeframe.in_seconds(anchorTF) / 86400.0)
+bool newPeriod = timeframe.change(anchorTF)
+
+// IV of the last completed day, frozen for the whole period.
+float ivPrevDay = timeframe.isintraday ? ivC : ivC[1]
+var float ivA = na
+if newPeriod or na(ivA)
+    ivA := ivPrevDay
+
+float ref = bandRef == 'Previous close' ? refPrev : refOpen
+float m1  = ref * ivA / 100 * math.sqrt(nDays / annual)
+float up1 = ref + m1
+float dn1 = ref - m1
+float up2 = ref + 2 * m1
+float dn2 = ref - 2 * m1
+float up3 = ref + 3 * m1
+float dn3 = ref - 3 * m1
+
+bool sb = showBands and anchorOk
+// Hide the connecting segment where a new period starts so the bands look like steps.
+f_c(color c) =>
+    newPeriod ? na : c
+
+pRef = plot(sb and showCenter ? ref : na, 'Reference', color = f_c(colRef), style = plot.style_line, linewidth = 1)
+pU1  = plot(sb ? up1 : na, '+1σ', color = f_c(col1), linewidth = 1)
+pD1  = plot(sb ? dn1 : na, '-1σ', color = f_c(col1), linewidth = 1)
+pU2  = plot(sb and show2 ? up2 : na, '+2σ', color = f_c(col2), linewidth = 1)
+pD2  = plot(sb and show2 ? dn2 : na, '-2σ', color = f_c(col2), linewidth = 1)
+pU3  = plot(sb and show3 ? up3 : na, '+3σ', color = f_c(col3), linewidth = 1, style = plot.style_line)
+pD3  = plot(sb and show3 ? dn3 : na, '-3σ', color = f_c(col3), linewidth = 1, style = plot.style_line)
+fill(pU1, pD1, color = showFill ? f_c(color.new(col1, 94)) : na, title = '±1σ fill')
+fill(pU1, pU2, color = showFill ? f_c(color.new(col2, 92)) : na, title = '+1σ..+2σ fill')
+fill(pD1, pD2, color = showFill ? f_c(color.new(col2, 92)) : na, title = '-1σ..-2σ fill')
+
+// ---------- Band statistics (how often price respected the priced-in range) ----------
+var int nPer   = 0
+var int in1    = 0
+var int in2    = 0
+var int touch1 = 0
+var float pHi  = na
+var float pLo  = na
+if newPeriod
+    if not na(up1[1]) and not na(pHi)
+        nPer += 1
+        float c = close[1]
+        if c <= up1[1] and c >= dn1[1]
+            in1 += 1
+        if c <= up2[1] and c >= dn2[1]
+            in2 += 1
+        if pHi > up1[1] or pLo < dn1[1]
+            touch1 += 1
+    pHi := high
+    pLo := low
+else
+    pHi := na(pHi) ? high : math.max(pHi, high)
+    pLo := na(pLo) ? low : math.min(pLo, low)
+
+// ---------- Breach markers ----------
+var bool hU1 = false
+var bool hD1 = false
+var bool hU2 = false
+var bool hD2 = false
+if newPeriod
+    hU1 := false
+    hD1 := false
+    hU2 := false
+    hD2 := false
+bool brU1 = not na(up1) and close > up1 and not hU1
+bool brD1 = not na(dn1) and close < dn1 and not hD1
+bool brU2 = not na(up2) and close > up2 and not hU2
+bool brD2 = not na(dn2) and close < dn2 and not hD2
+hU1 := hU1 or brU1
+hD1 := hD1 or brD1
+hU2 := hU2 or brU2
+hD2 := hD2 or brD2
+
+bool sbr = sb and showBreach
+plotshape(sbr and brU1 and not brU2, 'Close above +1σ', shape.circle, location.abovebar, col1, size = size.tiny)
+plotshape(sbr and brD1 and not brD2, 'Close below -1σ', shape.circle, location.belowbar, col1, size = size.tiny)
+plotshape(sbr and brU2, 'Close above +2σ', shape.diamond, location.abovebar, col2, size = size.small)
+plotshape(sbr and brD2, 'Close below -2σ', shape.diamond, location.belowbar, col2, size = size.small)
+
+// ---------- Regime background and candles ----------
+color gradCol = na(ivrC) ? na : color.from_gradient(ivrC, 0, 100, colLo, colHi)
+color bg = bgMode == 'Extremes only' ? (ivrC >= hiThr ? color.new(colHi, 88) : ivrC <= loThr ? color.new(colLo, 88) : na) : bgMode == 'Gradient' and not na(gradCol) ? color.new(gradCol, 90) : na
+bgcolor(bg, title = 'IVR regime')
+barcolor(colorBars ? gradCol : na, title = 'Candles by IVR')
+
+// ---------- Signals ----------
+bool fresh    = ivC != ivC[1] or ivrC != ivrC[1]
+bool hiEnter  = ta.crossover(ivrC, hiThr)
+bool hiLeave  = ta.crossunder(ivrC, hiThr)
+bool loEnter  = ta.crossunder(ivrC, loThr)
+bool loLeave  = ta.crossover(ivrC, loThr)
+bool spike    = fresh and ivChgC >= spikePct
+bool crush    = fresh and ivChgC <= -crushPct
+bool bothUp   = fresh and pChgC > 0 and ivChgC >= divPct
+bool bothDown = fresh and pChgC < 0 and ivChgC <= -divPct
+
+markerSize = mSize == 'Tiny' ? size.tiny : mSize == 'Normal' ? size.normal : size.small
+color white = color.white
+
+f_ivrTxt() =>
+    'IVR ' + str.tostring(ivrC, '#') + ' · IV ' + str.tostring(ivC, '#.##')
+
+f_mark(bool up, string txt, color c) =>
+    label.new(bar_index, up ? high : low, txt, yloc = up ? yloc.abovebar : yloc.belowbar, style = up ? label.style_label_down : label.style_label_up, color = c, textcolor = white, size = markerSize)
+
+if showRegime
+    if hiEnter
+        f_mark(true, 'High IV zone\n' + f_ivrTxt(), colHi)
+    if hiLeave
+        f_mark(true, 'IV leaves high zone\n' + f_ivrTxt(), color.new(colHi, 40))
+    if loEnter
+        f_mark(false, 'Low IV zone\n' + f_ivrTxt(), colLo)
+    if loLeave
+        f_mark(false, 'IV leaves low zone\n' + f_ivrTxt(), color.new(colLo, 40))
+if showSpike and spike
+    f_mark(true, 'IV spike +' + str.tostring(ivChgC, '#.#') + '%', color.rgb(255, 109, 0))
+if showCrush and crush
+    f_mark(false, 'IV crush ' + str.tostring(ivChgC, '#.#') + '%', color.rgb(0, 137, 123))
+if showDiv
+    if bothUp
+        f_mark(true, 'Price ↑ IV ↑ ' + str.tostring(ivChgC, '+#.#') + '%', color.rgb(121, 85, 72))
+    if bothDown
+        f_mark(false, 'Price ↓ IV ↓ ' + str.tostring(ivChgC, '#.#') + '%', color.rgb(96, 125, 139))
+
+alertcondition(hiEnter, 'IVR enters high zone', 'IVR crossed above the high threshold')
+alertcondition(hiLeave, 'IVR leaves high zone', 'IVR crossed below the high threshold')
+alertcondition(loEnter, 'IVR enters low zone', 'IVR crossed below the low threshold')
+alertcondition(loLeave, 'IVR leaves low zone', 'IVR crossed above the low threshold')
+alertcondition(spike, 'IV spike', 'Implied volatility jumped day over day')
+alertcondition(crush, 'IV crush', 'Implied volatility dropped day over day')
+alertcondition(brU1 or brD1, 'Close beyond ±1σ', 'Price closed outside the expected 1σ range')
+alertcondition(brU2 or brD2, 'Close beyond ±2σ', 'Price closed outside the expected 2σ range')
+
+// ---------- Forward projection and level labels ----------
+var array<line> projLines = array.new<line>()
+var array<label> projLabels = array.new<label>()
+var array<box> projBoxes = array.new<box>()
+var array<linefill> projFills = array.new<linefill>()
+
+f_pct(float x) =>
+    str.tostring(x, '#.##') + '%'
+
+f_projLabel(int t, float y, string txt, color c, bool up) =>
+    label.new(t, y, txt, xloc = xloc.bar_time, style = up ? label.style_label_lower_left : label.style_label_upper_left, color = color.new(c, 20), textcolor = white, size = size.small)
+
+f_drawProj(string name, float nTD, float calDaysH, float iv) =>
+    float s  = iv / 100 * math.sqrt(nTD / annual)
+    float mv = close * s
+    int t0 = time
+    int t1 = time + int(calDaysH * 86400000)
+    if projStyle == 'Cone'
+        line a = line.new(t0, close, t1, close + mv, xloc = xloc.bar_time, color = col1, width = 1)
+        line b = line.new(t0, close, t1, close - mv, xloc = xloc.bar_time, color = col1, width = 1)
+        array.push(projLines, a)
+        array.push(projLines, b)
+        array.push(projFills, linefill.new(a, b, color.new(col1, 92)))
+        if proj2
+            array.push(projLines, line.new(t0, close, t1, close + 2 * mv, xloc = xloc.bar_time, color = col2, style = line.style_dashed))
+            array.push(projLines, line.new(t0, close, t1, close - 2 * mv, xloc = xloc.bar_time, color = col2, style = line.style_dashed))
+    else
+        array.push(projBoxes, box.new(t0, close + mv, t1, close - mv, xloc = xloc.bar_time, border_color = col1, bgcolor = color.new(col1, 92)))
+        if proj2
+            array.push(projBoxes, box.new(t0, close + 2 * mv, t1, close - 2 * mv, xloc = xloc.bar_time, border_color = col2, border_style = line.style_dashed, bgcolor = na))
+    array.push(projLabels, f_projLabel(t1, close + mv, name + ' +1σ ' + str.tostring(close + mv, format.mintick) + ' (+' + f_pct(s * 100) + ')', col1, true))
+    array.push(projLabels, f_projLabel(t1, close - mv, name + ' -1σ ' + str.tostring(close - mv, format.mintick) + ' (-' + f_pct(s * 100) + ')', col1, false))
+    if proj2
+        array.push(projLabels, f_projLabel(t1, close + 2 * mv, name + ' +2σ ' + str.tostring(close + 2 * mv, format.mintick), col2, true))
+        array.push(projLabels, f_projLabel(t1, close - 2 * mv, name + ' -2σ ' + str.tostring(close - 2 * mv, format.mintick), col2, false))
+
+f_levelLabel(float y, string txt, color c) =>
+    label.new(bar_index + 2, y, txt + ' ' + str.tostring(y, format.mintick), style = label.style_label_left, color = color.new(c, 30), textcolor = white, size = size.tiny)
+
+if barstate.islast
+    for l in projLines
+        line.delete(l)
+    for l in projLabels
+        label.delete(l)
+    for b in projBoxes
+        box.delete(b)
+    for f in projFills
+        linefill.delete(f)
+    array.clear(projLines)
+    array.clear(projLabels)
+    array.clear(projBoxes)
+    array.clear(projFills)
+    if showProj and not na(ivL)
+        if projMonth
+            f_drawProj('1M', isCrypto ? 30 : 21, 30, ivL)
+        if projWeek
+            f_drawProj('1W', isCrypto ? 7 : 5, 7, ivL)
+        if projDay
+            f_drawProj('1D', 1, 1, ivL)
+    if sb and showLevels and not na(m1)
+        array.push(projLabels, f_levelLabel(up1, anchorName + ' +1σ', col1))
+        array.push(projLabels, f_levelLabel(dn1, anchorName + ' -1σ', col1))
+        if show2
+            array.push(projLabels, f_levelLabel(up2, anchorName + ' +2σ', col2))
+            array.push(projLabels, f_levelLabel(dn2, anchorName + ' -2σ', col2))
+        if show3
+            array.push(projLabels, f_levelLabel(up3, anchorName + ' +3σ', col3))
+            array.push(projLabels, f_levelLabel(dn3, anchorName + ' -3σ', col3))
+        if showCenter
+            array.push(projLabels, f_levelLabel(ref, anchorName + ' ref', colRef))
+
+// ---------- Table ----------
+tPos = tabPos == 'Top left' ? position.top_left : tabPos == 'Bottom right' ? position.bottom_right : tabPos == 'Bottom left' ? position.bottom_left : tabPos == 'Middle right' ? position.middle_right : position.top_right
+tSize = tabSize == 'Tiny' ? size.tiny : tabSize == 'Normal' ? size.normal : size.small
+var table tb = table.new(tPos, 2, 20, bgcolor = color.new(color.black, 25), border_color = color.new(color.gray, 70), border_width = 1)
+
+f_num(float x, string fmt) =>
+    na(x) ? 'n/a' : str.tostring(x, fmt)
+
+f_row(int r, string k, string v, color vc) =>
+    table.cell(tb, 0, r, k, text_color = color.new(white, 25), text_halign = text.align_left, text_size = tSize)
+    table.cell(tb, 1, r, v, text_color = vc, text_halign = text.align_right, text_size = tSize)
+
+f_move(int r, string name, float nTD) =>
+    float s = ivL / 100 * math.sqrt(nTD / annual)
+    f_row(r, 'Expected move ' + name + ' (1σ)', na(s) ? 'n/a' : '±' + str.tostring(close * s, format.mintick) + '  (±' + f_pct(s * 100) + ')', white)
+
+f_days(int d) =>
+    na(d) ? 'not in lookback' : d == 0 ? 'now' : str.tostring(d) + ' d ago'
+
+if barstate.islast and showTable
+    color ivrCol = na(ivrL) ? white : color.from_gradient(ivrL, 0, 100, colLo, colHi)
+    string regime = na(ivrL) ? 'n/a' : ivrL >= hiThr ? 'High IV: options rich, big moves priced in' : ivrL <= loThr ? 'Low IV: options cheap, calm priced in' : 'Neutral'
+    float vrp = ivL - hvL
+    float sigNow = m1 > 0 ? (close - ref) / m1 : na
+    table.cell(tb, 0, 0, 'IVR', text_color = white, text_halign = text.align_left, text_size = tSize, bgcolor = color.new(colRef, 60))
+    table.cell(tb, 1, 0, ivName, text_color = white, text_halign = text.align_right, text_size = tSize, bgcolor = color.new(colRef, 60))
+    f_row(1, useHV ? 'HV (as IV)' : 'Implied volatility', f_num(ivL, '#.##') + '  (' + f_num(ivChgL, '+#.##;-#.##') + '% d/d)', white)
+    f_row(2, 'IV Rank ' + str.tostring(rankLen) + 'd', f_num(ivrL, '#.0'), ivrCol)
+    f_row(3, 'IV Percentile ' + str.tostring(rankLen) + 'd', f_num(ivpL, '#.0'), white)
+    f_row(4, 'IV low / avg / high', f_num(ivLoL, '#.##') + ' / ' + f_num(ivAvgL, '#.##') + ' / ' + f_num(ivHiL, '#.##'), white)
+    f_row(5, 'IV vs average', na(ivAvgL) ? 'n/a' : f_num((ivL / ivAvgL - 1) * 100, '+#.#;-#.#') + '%', white)
+    f_row(6, 'Regime', regime, ivrCol)
+    f_row(7, 'HV ' + str.tostring(hvLen) + 'd (realized)', f_num(hvL, '#.##'), white)
+    f_row(8, 'IV - HV (risk premium)', useHV ? 'n/a' : f_num(vrp, '+#.##;-#.##') + '  (IV/HV ' + f_num(ivL / hvL, '#.##') + ')', useHV or na(vrp) ? white : vrp > 0 ? colHi : colLo)
+    f_move(9, '1D', 1)
+    f_move(10, '1W', isCrypto ? 7 : 5)
+    f_move(11, '1M', isCrypto ? 30 : 21)
+    f_row(12, 'Move vs ' + anchorName + ' reference', sb and not na(sigNow) ? str.tostring(sigNow, '+#.##;-#.##') + 'σ' : 'n/a', na(sigNow) ? white : math.abs(sigNow) >= 2 ? col2 : math.abs(sigNow) >= 1 ? col1 : white)
+    f_row(13, anchorName + ' closes inside ±1σ', nPer > 0 ? f_pct(in1 * 100.0 / nPer) + ' of ' + str.tostring(nPer) + ' (theory 68%)' : 'n/a', white)
+    f_row(14, anchorName + ' closes inside ±2σ', nPer > 0 ? f_pct(in2 * 100.0 / nPer) + ' (theory 95%)' : 'n/a', white)
+    f_row(15, anchorName + ' range broke ±1σ', nPer > 0 ? f_pct(touch1 * 100.0 / nPer) : 'n/a', white)
+    f_row(16, 'Last IVR ≥ ' + str.tostring(hiThr), f_days(sHiL), colHi)
+    f_row(17, 'Last IVR ≤ ' + str.tostring(loThr), f_days(sLoL), colLo)
