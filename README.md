@@ -138,7 +138,7 @@ Shades the same clock window on every day - one rectangle across the full height
 
 > 📖 Full documentation: [Vertical Hour Lines](indicators/overlays/vertical-hour-lines/vertical-hour-lines.md) · [po polsku](indicators/overlays/vertical-hour-lines/vertical-hour-lines.pl.md)
 
-Vertical lines at the given hours - 10 independent slots, each with its own toggle, hour, color, style, and width (one settings row per slot). Enabled by default: 10:30, 15:00, 20:00, and 23:00 as a light-purple dashed line with 70% transparency. Selectable time zone (Warsaw by default; optionally exchanges, UTC, or a custom IANA zone) - it must match the chart's time-axis zone, otherwise the lines land shifted.
+Vertical lines at the given hours - 7 independent slots, each with its own toggle, hour, color, and style (one settings row per slot), plus one line width shared by all. Enabled by default: 10:30 (blue), 15:30 (red), and 20:30 (orange) as dashed lines with 70% transparency. Optional hour labels at the bottom of the chart (off by default). Selectable time zone (Warsaw by default; optionally exchanges, UTC, or a custom IANA zone) - it must match the chart's time-axis zone, otherwise the lines land shifted.
 
 ![Vertical Hour Lines](indicators/overlays/vertical-hour-lines/vertical-hour-lines.png)
 

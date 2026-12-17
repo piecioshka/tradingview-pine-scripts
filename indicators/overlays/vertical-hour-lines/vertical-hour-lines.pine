@@ -4,8 +4,8 @@
 // Docs (PL): https://github.com/piecioshka/tradingview-pine-scripts/blob/main/indicators/overlays/vertical-hour-lines/vertical-hour-lines.pl.md
 
 //@version=6
-// Draws vertical lines at the given hours — up to 10 slots, each with its own
-// color, style, and width. Lines appear on the bar where the given hour's
+// Draws vertical lines at the given hours — up to 7 slots, each with its own
+// color and style, and one width shared by all. Lines appear on the bar where the given hour's
 // threshold is first crossed (works on any intraday timeframe, including ones
 // that do not hit the hour exactly).
 indicator('Vertical Hour Lines', overlay = true, max_lines_count = 500, max_labels_count = 500)
@@ -16,73 +16,52 @@ DEF_STYLE = 'Dashed'
 
 // Default slots mark the session structure of a European trading day, and the
 // colors rank them by how much the hour usually matters: the US cash open is
-// the loudest, the quiet hours are muted. All times are Warsaw local, matching
-// the default time zone below.
+// the loudest, the quiet hours are muted and disabled by default. All times are
+// Warsaw local, matching the default time zone below.
 C_QUIET = color.new(#787B86, 70)   // gray - pre-open, little volume yet
 C_ACTIVE = color.new(#2196F3, 70)  // blue - European session under way
 C_MAJOR = color.new(#F23645, 70)   // red - the US cash open, the loudest hour
 C_LATE = color.new(#FF9800, 70)    // orange - final hour of the US session
 C_CLOSE = color.new(#363A45, 70)   // dark gray - the day winding down
 
-on1 = input.bool(true, 'Enable', inline = '1', group = GRP)
+on1 = input.bool(false, 'Enable', inline = '1', group = GRP)
 at1 = input.string('08:30', '', inline = '1', group = GRP)
 color1 = input.color(C_QUIET, '', inline = '1', group = GRP)
 style1 = input.string(DEF_STYLE, '', options = ['Solid', 'Dashed', 'Dotted'], inline = '1', group = GRP)
-width1 = input.int(1, '', minval = 1, maxval = 4, inline = '1', group = GRP)
 
 on2 = input.bool(true, 'Enable', inline = '2', group = GRP)
 at2 = input.string('10:30', '', inline = '2', group = GRP)
 color2 = input.color(C_ACTIVE, '', inline = '2', group = GRP)
 style2 = input.string(DEF_STYLE, '', options = ['Solid', 'Dashed', 'Dotted'], inline = '2', group = GRP)
-width2 = input.int(1, '', minval = 1, maxval = 4, inline = '2', group = GRP)
 
 on3 = input.bool(true, 'Enable', inline = '3', group = GRP)
 at3 = input.string('15:30', '', inline = '3', group = GRP)
 color3 = input.color(C_MAJOR, '', inline = '3', group = GRP)
 style3 = input.string(DEF_STYLE, '', options = ['Solid', 'Dashed', 'Dotted'], inline = '3', group = GRP)
-width3 = input.int(1, '', minval = 1, maxval = 4, inline = '3', group = GRP)
 
 on4 = input.bool(true, 'Enable', inline = '4', group = GRP)
 at4 = input.string('20:30', '', inline = '4', group = GRP)
 color4 = input.color(C_LATE, '', inline = '4', group = GRP)
 style4 = input.string(DEF_STYLE, '', options = ['Solid', 'Dashed', 'Dotted'], inline = '4', group = GRP)
-width4 = input.int(1, '', minval = 1, maxval = 4, inline = '4', group = GRP)
 
-on5 = input.bool(true, 'Enable', inline = '5', group = GRP)
+on5 = input.bool(false, 'Enable', inline = '5', group = GRP)
 at5 = input.string('23:00', '', inline = '5', group = GRP)
 color5 = input.color(C_CLOSE, '', inline = '5', group = GRP)
 style5 = input.string(DEF_STYLE, '', options = ['Solid', 'Dashed', 'Dotted'], inline = '5', group = GRP)
-width5 = input.int(1, '', minval = 1, maxval = 4, inline = '5', group = GRP)
 
 on6 = input.bool(false, 'Enable', inline = '6', group = GRP)
 at6 = input.string('09:00', '', inline = '6', group = GRP)
 color6 = input.color(DEF_COLOR, '', inline = '6', group = GRP)
 style6 = input.string(DEF_STYLE, '', options = ['Solid', 'Dashed', 'Dotted'], inline = '6', group = GRP)
-width6 = input.int(1, '', minval = 1, maxval = 4, inline = '6', group = GRP)
 
 on7 = input.bool(false, 'Enable', inline = '7', group = GRP)
 at7 = input.string('09:00', '', inline = '7', group = GRP)
 color7 = input.color(DEF_COLOR, '', inline = '7', group = GRP)
 style7 = input.string(DEF_STYLE, '', options = ['Solid', 'Dashed', 'Dotted'], inline = '7', group = GRP)
-width7 = input.int(1, '', minval = 1, maxval = 4, inline = '7', group = GRP)
 
-on8 = input.bool(false, 'Enable', inline = '8', group = GRP)
-at8 = input.string('09:00', '', inline = '8', group = GRP)
-color8 = input.color(DEF_COLOR, '', inline = '8', group = GRP)
-style8 = input.string(DEF_STYLE, '', options = ['Solid', 'Dashed', 'Dotted'], inline = '8', group = GRP)
-width8 = input.int(1, '', minval = 1, maxval = 4, inline = '8', group = GRP)
-
-on9 = input.bool(false, 'Enable', inline = '9', group = GRP)
-at9 = input.string('09:00', '', inline = '9', group = GRP)
-color9 = input.color(DEF_COLOR, '', inline = '9', group = GRP)
-style9 = input.string(DEF_STYLE, '', options = ['Solid', 'Dashed', 'Dotted'], inline = '9', group = GRP)
-width9 = input.int(1, '', minval = 1, maxval = 4, inline = '9', group = GRP)
-
-on10 = input.bool(false, 'Enable', inline = '10', group = GRP)
-at10 = input.string('09:00', '', inline = '10', group = GRP)
-color10 = input.color(DEF_COLOR, '', inline = '10', group = GRP)
-style10 = input.string(DEF_STYLE, '', options = ['Solid', 'Dashed', 'Dotted'], inline = '10', group = GRP)
-width10 = input.int(1, '', minval = 1, maxval = 4, inline = '10', group = GRP)
+// One width for every line: a per-slot field does not fit in the slot's settings
+// row and wraps to a second one.
+lineWidth = input.int(1, 'Line width', minval = 1, maxval = 4, group = 'General')
 
 // Hours are computed in this time zone. Default is "Warsaw" because the chart
 // time axis usually shows the user's time zone, not the exchange's — with the
@@ -91,12 +70,12 @@ tzMode = input.string('Warsaw', 'Time zone', options = ['Warsaw', 'London', 'New
 tzCustom = input.string('Europe/Warsaw', 'Custom time zone (IANA)', group = 'General', tooltip = 'Used only when "Custom" is selected. E.g. Europe/Berlin, America/Chicago, Asia/Tokyo.')
 extendMode = input.string('Whole chart', 'Extend', options = ['Whole chart', 'Only up', 'Only down'], group = 'General')
 
-// Bottom legend: the hour printed at the bottom of the pane, under each
+// Bottom legend (off by default): the hour printed at the bottom of the pane, under each
 // vertical line, on a badge in that line's own color. Pine cannot write on the
 // chart's time axis (that belongs to TradingView itself, e.g. the "Time label"
 // option of the manual Vertical Line tool), so the labels sit just above it,
 // inside the pane.
-showLabels = input.bool(true, 'Show hour labels', group = 'Labels')
+showLabels = input.bool(false, 'Show hour labels', group = 'Labels')
 labelTextMode = input.string('Auto', 'Label text color', options = ['Auto', 'White', 'Black'], group = 'Labels', tooltip = 'Auto picks black or white per badge, whichever contrasts better with that line\'s color. Pick White or Black to force one for every badge.')
 labelBgTransp = input.int(30, 'Label background transparency', minval = 0, maxval = 100, group = 'Labels', tooltip = 'One value for every badge, independent of the transparency set on the lines themselves: 0 is solid, 100 is fully invisible. Note that Auto text color is computed from the line\'s own color and does not follow this setting, so at high transparency the automatic choice may stop being the readable one - force White or Black there.')
 labelSize = input.string('Small', 'Label size', options = ['Tiny', 'Small', 'Normal', 'Large'], group = 'Labels')
@@ -198,10 +177,10 @@ crossedAt(int target) =>
     firstOfDay = newDay or na(prevMinutes)
     na(target) ? false : nowMinutes >= target and (firstOfDay or prevMinutes < target)
 
-drawAt(bool enabled, string hhmm, color col, string styleName, int width) =>
+drawAt(bool enabled, string hhmm, color col, string styleName) =>
     target = minutesOf(hhmm)
     if enabled and crossedAt(target)
-        line.new(bar_index, low, bar_index, high, xloc = xloc.bar_index, extend = extendOf, color = col, style = lineStyleOf(styleName), width = width)
+        line.new(bar_index, low, bar_index, high, xloc = xloc.bar_index, extend = extendOf, color = col, style = lineStyleOf(styleName), width = lineWidth)
         if showLabels
             // The badge takes the slot's hue but its OWN transparency: the
             // lines are deliberately faint (70% by default) and a badge
@@ -211,16 +190,13 @@ drawAt(bool enabled, string hhmm, color col, string styleName, int width) =>
             badge = color.new(col, labelBgTransp)
             label.new(bar_index, labelAnchor, text = hhmm, xloc = xloc.bar_index, yloc = yloc.price, style = label.style_label_up, textcolor = textColorFor(color.new(col, 0)), color = badge, size = labelSizeOf(labelSize))
 
-drawAt(on1, at1, color1, style1, width1)
-drawAt(on2, at2, color2, style2, width2)
-drawAt(on3, at3, color3, style3, width3)
-drawAt(on4, at4, color4, style4, width4)
-drawAt(on5, at5, color5, style5, width5)
-drawAt(on6, at6, color6, style6, width6)
-drawAt(on7, at7, color7, style7, width7)
-drawAt(on8, at8, color8, style8, width8)
-drawAt(on9, at9, color9, style9, width9)
-drawAt(on10, at10, color10, style10, width10)
+drawAt(on1, at1, color1, style1)
+drawAt(on2, at2, color2, style2)
+drawAt(on3, at3, color3, style3)
+drawAt(on4, at4, color4, style4)
+drawAt(on5, at5, color5, style5)
+drawAt(on6, at6, color6, style6)
+drawAt(on7, at7, color7, style7)
 
 // The sweep that levels the legend: on the last bar every label is moved to the
 // final anchor, so they all end up at one price no matter which bar created

@@ -1,6 +1,6 @@
 # Vertical Hour Lines
 
-A price overlay for TradingView (Pine Script v6). **Vertical lines at chosen clock hours** - up to 10 independent slots, each with its own toggle, hour, color, style, and width, all computed in a **selectable time zone**, optionally labelled with the hour at the bottom of the chart.
+A price overlay for TradingView (Pine Script v6). **Vertical lines at chosen clock hours** - up to 7 independent slots, each with its own toggle, hour, color, and style, all computed in a **selectable time zone**, optionally labelled with the hour at the bottom of the chart.
 
 File: [`vertical-hour-lines.pine`](./vertical-hour-lines.pine)
 
@@ -20,11 +20,11 @@ One vertical line per enabled slot, per day, on the bar where that hour's thresh
     ┆ ││╰╯ ││┆╭╮╰╯││╭╮││    ┆ ││╰╯ ╭╮┆││ ╰╯ ││╭╮    ┆
     ┆ ╰╯   ╰╯┆╰╯  ╰╯╰╯╰╯    ┆ ╰╯   ╰╯┆╰╯    ╰╯╰╯    ┆
     ┆        ┆              ┆        ┆              ┆
-  08:30  10:30        15:30      20:30   23:00    08:30
-    ├──────────── one trading day ────────────────┤
+  10:30    15:30          20:30    10:30          15:30
+    ├──────── one trading day ────────┤
 ```
 
-Every enabled slot fires **once per day**, on the first bar whose time has reached the configured hour. The hour under each line is the **label**: a small badge at the bottom of the pane in that line's own color, showing the time only, no date. Every badge sits at exactly the same height, so they read as one level legend just above the time axis, and they scroll with the chart.
+Every enabled slot fires **once per day**, on the first bar whose time has reached the configured hour. The hour under each line is the optional **label** (off by default, turn it on with **Show hour labels**): a small badge at the bottom of the pane in that line's own color, showing the time only, no date. Every badge sits at exactly the same height, so they read as one level legend just above the time axis, and they scroll with the chart.
 
 ---
 
@@ -70,25 +70,25 @@ All named zones are IANA identifiers, so **daylight saving time is handled autom
 
 ### Lines
 
-Ten identical slots, each laid out on a single settings row (`inline`), in this order: **Enable**, hour, color, style, width.
+Seven identical slots, each laid out on a single settings row (`inline`), in this order: **Enable**, hour, color, style.
 
-- **Enable** - slots 1-5 are **on by default**, slots 6-10 are **off**.
-- **Hour** - `HH:MM` text. The five enabled slots default to the structure of a European trading day, in Warsaw local time to match the default time zone; the remaining five default to **09:00** and are disabled.
-- **Color** - the enabled slots are colored by how much the hour usually matters, so the legend reads as a ranking rather than five arbitrary hues. Disabled slots default to a light purple (`#BA8FFF`). All at 70% transparency, which keeps the lines quiet without dulling the badges - those are drawn opaque.
+- **Enable** - slots 2-4 (10:30, 15:30, 20:30) are **on by default**, slots 1 and 5-7 are **off**.
+- **Hour** - `HH:MM` text. Slots 1-5 default to the structure of a European trading day, in Warsaw local time to match the default time zone; of these, **08:30** and **23:00** are disabled. The two spare slots default to **09:00** and are disabled too.
+- **Color** - slots 1-5 are colored by how much the hour usually matters, so the legend reads as a ranking rather than five arbitrary hues. The spare slots default to a light purple (`#BA8FFF`). All at 70% transparency, which keeps the lines quiet without dulling the badges - those are drawn opaque.
 
-| Hour      | Color               | What it marks                                  |
-| --------- | ------------------- | ---------------------------------------------- |
-| **08:30** | gray `#787B86`      | European pre-open, little volume yet           |
-| **10:30** | blue `#2196F3`      | European session under way, UK data            |
-| **15:30** | red `#F23645`       | the US cash open - the loudest hour of the day |
-| **20:30** | orange `#FF9800`    | final hour of the US session                   |
-| **23:00** | dark gray `#363A45` | the day winding down                           |
+| Hour      | Color               | Default | What it marks                                  |
+| --------- | ------------------- | ------- | ---------------------------------------------- |
+| **08:30** | gray `#787B86`      | off     | European pre-open, little volume yet           |
+| **10:30** | blue `#2196F3`      | on      | European session under way, UK data            |
+| **15:30** | red `#F23645`       | on      | the US cash open - the loudest hour of the day |
+| **20:30** | orange `#FF9800`    | on      | final hour of the US session                   |
+| **23:00** | dark gray `#363A45` | off     | the day winding down                           |
 
 - **Style** _(default Dashed)_ - Solid / Dashed / Dotted.
-- **Width** _(default 1)_ - range `1`-`4`.
 
 ### General
 
+- **Line width** _(default 1)_ - range `1`-`4`, shared by all lines.
 - **Time zone** _(default Warsaw)_ - described above.
 - **Custom time zone (IANA)** _(default `Europe/Warsaw`)_ - used only when `Custom` is selected, e.g. `Europe/Berlin`, `America/Chicago`, `Asia/Tokyo`.
 - **Extend** _(default Whole chart)_ - how far the line stretches vertically:
@@ -100,7 +100,7 @@ Each line is anchored between the bar's `low` and `high` and then extended from 
 
 ### Labels
 
-- **Show hour labels** _(default on)_ - prints the slot's hour at the bottom of the pane, under the line. Turning it off leaves the lines bare.
+- **Show hour labels** _(default off)_ - prints the slot's hour at the bottom of the pane, under the line. While it is off, only the bare lines are drawn and the settings below have no effect.
 - **Label text color** _(default Auto)_ - **Auto** picks black or white per badge, whichever contrasts better with that line's color; **White** and **Black** force one for every badge.
 - **Label background transparency** _(default 30)_ - one value for every badge, `0`-`100`: 0 is solid, 100 fully invisible. The default lets the candles and gridlines show through faintly, so the legend sits on the chart rather than on top of it.
 - **Label size** _(default Small)_ - Tiny / Small / Normal / Large.
@@ -131,13 +131,13 @@ Three things had to be measured to get this right, all on Brent. Anchoring to th
 ## ⛔ Limitations
 
 - **Intraday only in practice.** The logic works on hour and minute of the bar time; on D and above there is one bar per day and the concept has no meaning.
-- Drawing objects are capped at **500** lines (`max_lines_count=500`) and **500** labels (`max_labels_count=500`) - with the five default slots enabled that is roughly 100 days of history before older lines and labels drop off.
+- Drawing objects are capped at **500** lines (`max_lines_count=500`) and **500** labels (`max_labels_count=500`) - with the three slots enabled by default that is roughly 165 days of history before older lines and labels drop off.
 - A slot with a malformed hour is **silently ignored** - nothing is drawn and no error appears.
 - If the chart's time-axis zone differs from the selected zone, every line is shifted by the offset between them. This is the single most common source of "the lines are in the wrong place".
 - Labels are **not** on the time axis and cannot be - see the Labels section. They sit inside the pane, above it.
 - The label height follows the low of the last 300 bars, so it **drifts with the price** instead of being pinned to the pane's bottom edge. On a strongly zoomed-out view, where the visible range is far wider than those 300 bars, the legend can fall outside the frame.
 - At high **Label background transparency** the Auto text color can be the wrong choice, because it is computed from the opaque hue and ignores the slider - see the Labels section.
-- With many slots enabled on a tight timeframe, labels of nearby hours **overlap**. Shrink them to Tiny, or turn labels off for slots you can recognize by color.
+- With many slots enabled on a tight timeframe, labels of nearby hours **overlap**. Shrink them to Tiny, or turn labels off and tell the hours apart by color.
 - The indicator produces **no alerts**.
 
 ---

@@ -1,6 +1,6 @@
 # Vertical Hour Lines
 
-Nakładka na wykres cenowy dla TradingView (Pine Script v6). **Pionowe linie o wybranych godzinach zegarowych** - do 10 niezależnych slotów, każdy z własnym przełącznikiem, godziną, kolorem, stylem i szerokością, wszystkie liczone w **wybieralnej strefie czasowej**, opcjonalnie podpisane godziną na dole wykresu.
+Nakładka na wykres cenowy dla TradingView (Pine Script v6). **Pionowe linie o wybranych godzinach zegarowych** - do 7 niezależnych slotów, każdy z własnym przełącznikiem, godziną, kolorem i stylem, wszystkie liczone w **wybieralnej strefie czasowej**, opcjonalnie podpisane godziną na dole wykresu.
 
 Plik: [`vertical-hour-lines.pine`](./vertical-hour-lines.pine)
 
@@ -20,11 +20,11 @@ Jedna pionowa linia na każdy włączony slot, każdego dnia, na słupku, na kt�
     ┆ ││╰╯ ││┆╭╮╰╯││╭╮││    ┆ ││╰╯ ╭╮┆││ ╰╯ ││╭╮    ┆
     ┆ ╰╯   ╰╯┆╰╯  ╰╯╰╯╰╯    ┆ ╰╯   ╰╯┆╰╯    ╰╯╰╯    ┆
     ┆        ┆              ┆        ┆              ┆
-  08:30  10:30        15:30      20:30   23:00    08:30
-    ├──────────── jeden dzień handlowy ───────────┤
+  10:30    15:30          20:30    10:30          15:30
+    ├───── jeden dzień handlowy ──────┤
 ```
 
-Każdy włączony slot odpala się **raz dziennie**, na pierwszym słupku, którego czas osiągnął skonfigurowaną godzinę. Godzina pod każdą linią to **etykieta**: mała plakietka przy dole panelu w kolorze własnej linii, pokazująca sam czas, bez daty. Każda plakietka siedzi dokładnie na tej samej wysokości, więc czytają się jak jedna równa legenda tuż nad osią czasu, i przewijają się razem z wykresem.
+Każdy włączony slot odpala się **raz dziennie**, na pierwszym słupku, którego czas osiągnął skonfigurowaną godzinę. Godzina pod każdą linią to opcjonalna **etykieta** (domyślnie wyłączona, włącza ją **Show hour labels**): mała plakietka przy dole panelu w kolorze własnej linii, pokazująca sam czas, bez daty. Każda plakietka siedzi dokładnie na tej samej wysokości, więc czytają się jak jedna równa legenda tuż nad osią czasu, i przewijają się razem z wykresem.
 
 ---
 
@@ -70,25 +70,25 @@ Wszystkie nazwane strefy to identyfikatory IANA, więc **czas letni jest obsług
 
 ### Linie
 
-Dziesięć identycznych slotów, każdy ułożony w jednym wierszu ustawień (`inline`), w tej kolejności: **Enable**, godzina, kolor, styl, szerokość.
+Siedem identycznych slotów, każdy ułożony w jednym wierszu ustawień (`inline`), w tej kolejności: **Enable**, godzina, kolor, styl.
 
-- **Enable** (włącz) - sloty 1-5 są **domyślnie włączone**, sloty 6-10 są **wyłączone**.
-- **Hour** (godzina) - tekst `HH:MM`. Pięć włączonych slotów odwzorowuje strukturę europejskiego dnia handlowego, w czasie warszawskim zgodnie z domyślną strefą; pozostałe pięć ma domyślnie **09:00** i jest wyłączone.
-- **Color** (kolor) - włączone sloty są pokolorowane wedle tego, jak bardzo dana godzina zwykle waży, więc legenda czyta się jak ranking, a nie pięć przypadkowych barw. Wyłączone sloty mają domyślnie jasny fiolet (`#BA8FFF`). Wszystkie z przezroczystością 70%, która wycisza linie, nie przygaszając plakietek - te są rysowane bez przezroczystości.
+- **Enable** (włącz) - sloty 2-4 (10:30, 15:30, 20:30) są **domyślnie włączone**, sloty 1 i 5-7 są **wyłączone**.
+- **Hour** (godzina) - tekst `HH:MM`. Sloty 1-5 odwzorowują strukturę europejskiego dnia handlowego, w czasie warszawskim zgodnie z domyślną strefą; z nich **08:30** i **23:00** są wyłączone. Dwa zapasowe sloty mają domyślnie **09:00** i też są wyłączone.
+- **Color** (kolor) - sloty 1-5 są pokolorowane wedle tego, jak bardzo dana godzina zwykle waży, więc legenda czyta się jak ranking, a nie pięć przypadkowych barw. Zapasowe sloty mają domyślnie jasny fiolet (`#BA8FFF`). Wszystkie z przezroczystością 70%, która wycisza linie, nie przygaszając plakietek - te są rysowane bez przezroczystości.
 
-| Godzina   | Kolor                  | Co oznacza                                                |
-| --------- | ---------------------- | --------------------------------------------------------- |
-| **08:30** | szary `#787B86`        | europejski pre-open, wolumenu jeszcze mało                |
-| **10:30** | niebieski `#2196F3`    | sesja europejska w toku, dane z UK                        |
-| **15:30** | czerwony `#F23645`     | otwarcie rynku kasowego USA - najgłośniejsza godzina dnia |
-| **20:30** | pomarańczowy `#FF9800` | ostatnia godzina sesji USA                                |
-| **23:00** | ciemnoszary `#363A45`  | wygaszanie dnia                                           |
+| Godzina   | Kolor                  | Domyślnie | Co oznacza                                                |
+| --------- | ---------------------- | --------- | --------------------------------------------------------- |
+| **08:30** | szary `#787B86`        | wyłączona | europejski pre-open, wolumenu jeszcze mało                |
+| **10:30** | niebieski `#2196F3`    | włączona  | sesja europejska w toku, dane z UK                        |
+| **15:30** | czerwony `#F23645`     | włączona  | otwarcie rynku kasowego USA - najgłośniejsza godzina dnia |
+| **20:30** | pomarańczowy `#FF9800` | włączona  | ostatnia godzina sesji USA                                |
+| **23:00** | ciemnoszary `#363A45`  | wyłączona | wygaszanie dnia                                           |
 
 - **Style** (styl) _(domyślnie Dashed)_ - Solid / Dashed / Dotted.
-- **Width** (szerokość) _(domyślnie 1)_ - zakres `1`-`4`.
 
 ### Ogólne
 
+- **Line width** (grubość linii) _(domyślnie 1)_ - zakres `1`-`4`, wspólna dla wszystkich linii.
 - **Time zone** (strefa czasowa) _(domyślnie Warsaw)_ - opisana wyżej.
 - **Custom time zone (IANA)** (własna strefa czasowa IANA) _(domyślnie `Europe/Warsaw`)_ - używana tylko przy wybranym `Custom`, np. `Europe/Berlin`, `America/Chicago`, `Asia/Tokyo`.
 - **Extend** (rozciągnięcie) _(domyślnie Whole chart)_ - jak daleko linia sięga w pionie:
@@ -100,7 +100,7 @@ Każda linia jest zakotwiczona między `low` a `high` słupka i stamtąd rozcią
 
 ### Etykiety
 
-- **Show hour labels** (pokaż etykiety godzin) _(domyślnie włączone)_ - wypisuje godzinę slotu przy dole panelu, pod linią. Wyłączenie zostawia same linie.
+- **Show hour labels** (pokaż etykiety godzin) _(domyślnie wyłączone)_ - wypisuje godzinę slotu przy dole panelu, pod linią. Gdy jest wyłączone, rysowane są same linie, a ustawienia poniżej nic nie zmieniają.
 - **Label text color** (kolor tekstu etykiety) _(domyślnie Auto)_ - **Auto** dobiera czarny albo biały osobno dla każdej plakietki, zależnie od tego, który lepiej kontrastuje z kolorem jej linii; **White** i **Black** wymuszają jeden kolor dla wszystkich.
 - **Label background transparency** (przezroczystość tła etykiety) _(domyślnie 30)_ - jedna wartość dla wszystkich plakietek, `0`-`100`: 0 to pełne krycie, 100 to pełna niewidoczność. Domyślna wartość przepuszcza delikatnie świece i siatkę, więc legenda siedzi na wykresie, a nie na nim nałożona.
 - **Label size** (rozmiar etykiety) _(domyślnie Small)_ - Tiny / Small / Normal / Large.
@@ -131,13 +131,13 @@ Trzeba było to zmierzyć na trzy sposoby, wszystkie na Brencie. Zakotwiczenie d
 ## ⛔ Ograniczenia
 
 - **W praktyce tylko intraday.** Logika działa na godzinie i minucie czasu słupka; na D i wyższych jest jeden słupek na dzień i to pojęcie traci sens.
-- Obiekty rysunkowe są ograniczone do **500** linii (`max_lines_count=500`) i **500** etykiet (`max_labels_count=500`) - przy pięciu domyślnych slotach to mniej więcej 100 dni historii, zanim starsze linie i etykiety zaczną wypadać.
+- Obiekty rysunkowe są ograniczone do **500** linii (`max_lines_count=500`) i **500** etykiet (`max_labels_count=500`) - przy trzech domyślnie włączonych slotach to mniej więcej 165 dni historii, zanim starsze linie i etykiety zaczną wypadać.
 - Slot ze zniekształconą godziną jest **po cichu ignorowany** - nic nie jest rysowane i nie pojawia się żaden błąd.
 - Jeśli strefa osi czasu wykresu różni się od wybranej strefy, każda linia jest przesunięta o różnicę między nimi. To najczęstsze pojedyncze źródło problemu "linie są w złym miejscu".
 - Etykiety **nie są** na osi czasu i być nie mogą - patrz sekcja Etykiety. Siedzą wewnątrz panelu, nad nią.
 - Wysokość etykiet idzie za minimum ostatnich 300 słupków, więc **dryfuje razem z ceną**, zamiast być przypięta do dolnej krawędzi panelu. Przy mocno oddalonym widoku, gdzie widoczny zakres jest znacznie szerszy niż te 300 słupków, legenda może wypaść poza kadr.
 - Przy wysokiej **Label background transparency** automatyczny kolor tekstu może być złym wyborem, bo liczy się z nieprzezroczystej barwy i ignoruje suwak - patrz sekcja Etykiety.
-- Przy wielu włączonych slotach na ciasnym interwale etykiety bliskich godzin **nachodzą na siebie**. Zmniejsz je do Tiny albo wyłącz etykiety dla slotów, które rozpoznasz po kolorze.
+- Przy wielu włączonych slotach na ciasnym interwale etykiety bliskich godzin **nachodzą na siebie**. Zmniejsz je do Tiny albo wyłącz etykiety i rozpoznawaj godziny po kolorze.
 - Wskaźnik **nie generuje alertów**.
 
 ---
