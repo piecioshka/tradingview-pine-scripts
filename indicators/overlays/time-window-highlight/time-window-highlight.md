@@ -94,12 +94,12 @@ All named zones are IANA identifiers, so **daylight saving time is handled autom
 
 ### Appearance
 
-- **Up color** _(default `#089981` at 70% transparency)_ - a green, used when the price has risen inside the window.
-- **Down color** _(default `#F23645` at 70% transparency)_ - a red, used when the price has fallen inside the window.
+- **Up color** _(default `#26B099` at 70% transparency)_ - a green, used when the price has risen inside the window.
+- **Down color** _(default `#F0544F` at 70% transparency)_ - a red, used when the price has fallen inside the window.
 - **Unchanged color** _(default `#787B86` at 70% transparency)_ - a neutral gray, used when the close sits exactly at the opening level.
 - **Show border** _(default off)_ - draws the outline of the rectangle. The left and right edges then mark the exact bars the window starts and ends on.
-- **Border up color** _(default `#089981` at 50% transparency)_.
-- **Border down color** _(default `#F23645` at 50% transparency)_.
+- **Border up color** _(default `#26B099` at 50% transparency)_.
+- **Border down color** _(default `#F0544F` at 50% transparency)_.
 - **Border unchanged color** _(default `#787B86` at 50% transparency)_.
 - **Border style** _(default Solid)_ - Solid / Dashed / Dotted.
 - **Border width** _(default 1)_ - range `1`-`4`.

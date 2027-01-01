@@ -103,8 +103,8 @@ During the ongoing session the label follows the end of the line and updates on 
 [b]Appearance[/b]
 
 [list]
-[*][b]Up color[/b] [i](default [b]#26A69A[/b])[/i] - line and label color when the session is up.
-[*][b]Down color[/b] [i](default [b]#EF5350[/b])[/i] - line and label color when the session is down.
+[*][b]Up color[/b] [i](default [b]#26B099[/b])[/i] - line and label color when the session is up.
+[*][b]Down color[/b] [i](default [b]#F0544F[/b])[/i] - line and label color when the session is down.
 [*][b]Unchanged color[/b] [i](default [b]#787B86[/b])[/i] - line and label color when the close sits exactly at the reference level - neither a rise nor a fall.
 [*][b]Line style[/b] [i](default Solid)[/i] - Solid / Dashed / Dotted.
 [*][b]Line width[/b] [i](default 1)[/i] - range [b]1[/b]-[b]4[/b].
@@ -116,8 +116,8 @@ During the ongoing session the label follows the end of the line and updates on 
 
 [list]
 [*][b]Highlight the whole session[/b] [i](default on)[/i] - fills the entire session with a single color, decided by where the price stands against the reference level.
-[*][b]Highlight up color[/b] [i](default [b]#26A69A[/b] at 90% transparency)[/i].
-[*][b]Highlight down color[/b] [i](default [b]#EF5350[/b] at 90% transparency)[/i].
+[*][b]Highlight up color[/b] [i](default [b]#26B099[/b] at 90% transparency)[/i].
+[*][b]Highlight down color[/b] [i](default [b]#F0544F[/b] at 90% transparency)[/i].
 [*][b]Highlight unchanged color[/b] [i](default [b]#787B86[/b] at 90% transparency)[/i].
 [/list]
 

@@ -13,14 +13,14 @@ indicator('Volume Delta Histogram', overlay=false, max_labels_count=500)
 // Requires Premium/Ultimate; no footprint data (e.g. some crypto) → shows nothing.
 
 gDelta = 'Column colors'
-cBuy  = input.color(color.new(color.rgb(38, 166, 154), 50), 'Positive delta color (buy)', group=gDelta)
-cSell = input.color(color.new(color.rgb(239, 83, 80), 50), 'Negative delta color (sell)', group=gDelta)
+cBuy  = input.color(color.new(color.rgb(38, 176, 153), 50), 'Positive delta color (buy)', group=gDelta)
+cSell = input.color(color.new(color.rgb(240, 84, 79), 50), 'Negative delta color (sell)', group=gDelta)
 
 gView = 'Display'
 diverge    = input.bool(true, 'Red columns grow downward', tooltip='When enabled, negative-delta (sell) columns grow downward from the zero line and positive (buy) ones upward — a diverging layout.', group=gView)
 showLabels = input.bool(true, 'Show delta numbers', tooltip='Delta number printed next to each column.', group=gView)
-txtUp    = input.color(color.new(color.rgb(38, 166, 154), 0), 'Number color — positive delta', group=gView, tooltip='Number color for positive delta. Defaults to the up-column color.')
-txtDown  = input.color(color.new(color.rgb(239, 83, 80), 0),  'Number color — negative delta', group=gView, tooltip='Number color for negative delta. Defaults to the down-column color.')
+txtUp    = input.color(color.new(color.rgb(38, 176, 153), 0), 'Number color — positive delta', group=gView, tooltip='Number color for positive delta. Defaults to the up-column color.')
+txtDown  = input.color(color.new(color.rgb(240, 84, 79), 0),  'Number color — negative delta', group=gView, tooltip='Number color for negative delta. Defaults to the down-column color.')
 fontSize = input.string('Small', 'Number size', options=['Tiny', 'Small', 'Normal', 'Large'], group=gView)
 numPos   = input.string('Above column', 'Number position', options=['Above column', 'At the bottom'], tooltip='"Above column" = slightly above the column. "At the bottom" = at the panel base.', group=gView)
 numGap   = input.float(0.5, 'Number gap above column (% of panel)', minval=0, maxval=20, step=0.5, tooltip='Vertical gap between the number and the column tip, as a % of panel height (applies to "Above column").', group=gView)
