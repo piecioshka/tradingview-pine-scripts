@@ -19,8 +19,8 @@ indicator('Delta Footprint Bubble', overlay=true, max_labels_count=500, max_poly
 //   • Returns na when there is no footprint data for a candle — always check not na(fp).
 
 // --- Color palette (default TradingView candle colors) ---
-cBuy     = color.rgb(38, 166, 154)  // buy dominance (positive delta) — default candle green #26A69A
-cSell    = color.rgb(239, 83, 80)   // sell dominance (negative delta) — default candle red #EF5350
+cBuy     = color.rgb(38, 176, 153)  // buy dominance (positive delta) — up green #26B099
+cSell    = color.rgb(240, 84, 79)   // sell dominance (negative delta) — down red #F0544F
 cNeutral = color.gray               // no data / zero delta
 cVA      = color.rgb(150, 130, 220)  // Value Area — violet
 

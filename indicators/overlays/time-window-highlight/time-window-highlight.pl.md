@@ -94,12 +94,12 @@ Wszystkie nazwane strefy to identyfikatory IANA, więc **czas letni obsługiwany
 
 ### Appearance
 
-- **Up color** _(domyślnie `#089981` przy 70% przezroczystości)_ - zielony, używany gdy cena w oknie urosła.
-- **Down color** _(domyślnie `#F23645` przy 70% przezroczystości)_ - czerwony, używany gdy cena w oknie spadła.
+- **Up color** _(domyślnie `#26B099` przy 70% przezroczystości)_ - zielony, używany gdy cena w oknie urosła.
+- **Down color** _(domyślnie `#F0544F` przy 70% przezroczystości)_ - czerwony, używany gdy cena w oknie spadła.
 - **Unchanged color** _(domyślnie `#787B86` przy 70% przezroczystości)_ - neutralny szary, używany gdy cena leży dokładnie na poziomie otwarcia okna albo gdy nie da się go ustalić z danych minutowych.
 - **Show border** _(domyślnie wyłączone)_ - rysuje obrys prostokąta. Lewa i prawa krawędź zaznaczają wtedy dokładnie te świece, na których okno się zaczyna i kończy.
-- **Border up color** _(domyślnie `#089981` przy 50% przezroczystości)_.
-- **Border down color** _(domyślnie `#F23645` przy 50% przezroczystości)_.
+- **Border up color** _(domyślnie `#26B099` przy 50% przezroczystości)_.
+- **Border down color** _(domyślnie `#F0544F` przy 50% przezroczystości)_.
 - **Border unchanged color** _(domyślnie `#787B86` przy 50% przezroczystości)_.
 - **Border style** _(domyślnie Solid)_ - Solid / Dashed / Dotted.
 - **Border width** _(domyślnie 1)_ - zakres `1`-`4`.

@@ -46,7 +46,7 @@ Wersja polska: [`volume-delta-histogram.pl.md`](./volume-delta-histogram.pl.md)
 
 ### Column colors
 
-- **Positive / negative delta color** (defaults match TradingView candle green/red).
+- **Positive / negative delta color** (defaults `#26B099` and `#F0544F` at 50% transparency).
 
 ### Display
 

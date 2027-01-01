@@ -10,8 +10,8 @@ indicator('Volume Delta Table', overlay=true)
 // The buy/sell split comes from request.footprint (real aggressor-side volume).
 // Requires Premium/Ultimate; no footprint data (e.g. some crypto) → "-".
 
-cBuy  = color.rgb(38, 166, 154)  // buy dominance (positive delta) - default candle green #26A69A
-cSell = color.rgb(239, 83, 80)   // sell dominance (negative delta) - default candle red #EF5350
+cBuy  = color.rgb(38, 176, 153)  // buy dominance (positive delta) - up green #26B099
+cSell = color.rgb(240, 84, 79)   // sell dominance (negative delta) - down red #F0544F
 
 // A single table row (label + value + colors + optional background). Separators are a row with sepText in both columns.
 type Row

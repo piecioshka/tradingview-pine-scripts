@@ -45,7 +45,7 @@ Wersja angielska: [`volume-delta-histogram.md`](./volume-delta-histogram.md)
 
 ### Kolory kolumn
 
-- **Positive / negative delta color** (kolor dodatniej / ujemnej delty) (domyślne odpowiadają zieleni/czerwieni świec TradingView).
+- **Positive / negative delta color** (kolor dodatniej / ujemnej delty) (domyślnie `#26B099` i `#F0544F` z przezroczystością 50%).
 
 ### Wyświetlanie
 

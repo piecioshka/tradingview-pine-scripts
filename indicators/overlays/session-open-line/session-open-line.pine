@@ -29,8 +29,8 @@ refLevelName = input.string('Previous session close', 'Reference level', options
 showPct = input.bool(true, 'Show percent change', group = 'General', tooltip = 'Shows the session change as a percent of the reference level, e.g. +0.84%.')
 showAbs = input.bool(false, 'Show change in instrument currency', group = 'General', tooltip = 'Shows the session change as a price difference (close minus the reference level) in the currency of the instrument, e.g. +12.50 USD. With both checkboxes on the label reads +0.84% (+12.50 USD).')
 GRP = 'Appearance'
-upColor = input.color(#26A69A, 'Up color', group = GRP)
-downColor = input.color(#EF5350, 'Down color', group = GRP)
+upColor = input.color(#26B099, 'Up color', group = GRP)
+downColor = input.color(#F0544F, 'Down color', group = GRP)
 flatColor = input.color(#787B86, 'Unchanged color', group = GRP, tooltip = 'Used when the close sits exactly at the reference level - neither a rise nor a fall. Happens on the first bar of a session opening at the previous close, and on illiquid instruments.')
 lineStyleName = input.string('Solid', 'Line style', options = ['Solid', 'Dashed', 'Dotted'], group = GRP)
 lineWidth = input.int(1, 'Line width', minval = 1, maxval = 4, group = GRP)
@@ -38,8 +38,8 @@ textSizeName = input.string('Small', 'Text size', options = ['Auto', 'Tiny', 'Sm
 pctPositionName = input.string('Behind the line', 'Percent position', options = ['Above the line', 'Below the line', 'Behind the line'], group = GRP, tooltip = 'Above the line: the value sits over the end of the line. Below the line: the value hangs under the end of the line. Behind the line: the value sits at the reference level, right of the line end, as if continuing it. The choice applies to both completed and ongoing sessions.')
 GRP_BG = 'Session highlight'
 showBg = input.bool(true, 'Highlight the whole session', group = GRP_BG, tooltip = 'Fills the entire session with a single color, decided by where the price stands against the reference level.')
-bgUpColor = input.color(color.new(#26A69A, 90), 'Highlight up color', group = GRP_BG)
-bgDownColor = input.color(color.new(#EF5350, 90), 'Highlight down color', group = GRP_BG)
+bgUpColor = input.color(color.new(#26B099, 90), 'Highlight up color', group = GRP_BG)
+bgDownColor = input.color(color.new(#F0544F, 90), 'Highlight down color', group = GRP_BG)
 bgFlatColor = input.color(color.new(#787B86, 90), 'Highlight unchanged color', group = GRP_BG)
 
 usePrevClose = refLevelName == 'Previous session close'
